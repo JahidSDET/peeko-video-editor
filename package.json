@@ -2,7 +2,8 @@
   "name": "peeko",
   "productName": "Peeko",
   "version": "1.0.0",
-  "author": "Jahid",
+  "author": "Jahidul Islam",
+  "homepage": "https://peeko.flowgenius.tech",
   "description": "Peeko: a lightweight Windows screen recorder for tutorials, demos and educational videos.",
   "main": "./out/main/index.js",
   "private": true,
@@ -16,11 +17,13 @@
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
-    "dist": "node scripts/fetch-ffmpeg.mjs && npm run legal && npm run build && electron-builder --win",
+    "dist": "node scripts/fetch-ffmpeg.mjs && npm run legal && npm run build && electron-builder --win --config electron-builder.config.cjs",
     "icons": "electron scripts/make-icons.cjs",
     "postinstall": "node scripts/fetch-ffmpeg.mjs",
     "fetch-ffmpeg": "node scripts/fetch-ffmpeg.mjs --force",
-    "legal": "node scripts/build-legal.mjs"
+    "legal": "node scripts/build-legal.mjs",
+    "site": "node scripts/build-site.mjs",
+    "publish-site": "node scripts/publish-site.mjs"
   },
   "dependencies": {
     "koffi": "^3.3.8",
@@ -37,6 +40,7 @@
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
+    "marked": "^18.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   }

@@ -90,16 +90,23 @@ npm run dist
 This fetches FFmpeg if needed, regenerates the legal files (`npm run legal`), builds the app and creates
 `release/Peeko-Setup-<version>.exe`, an NSIS installer with a licence-agreement page.
 
-The installer is **unsigned** unless you provide a code-signing certificate, so Windows SmartScreen will
-warn users. To sign it:
+The installer is **unsigned** unless signing is configured, so Windows SmartScreen will warn users.
+Signing (Azure Trusted Signing, or a certificate) turns on automatically when its environment
+variables are set; see [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md). Never commit certificates,
+secrets or passwords.
+
+## 6b. Website
+
+The marketing website lives in `website/src` and is published to GitHub Pages
+(repository `JahidSDET/peeko-website`):
 
 ```powershell
-$env:CSC_LINK = "C:\path\to\certificate.pfx"
-$env:CSC_KEY_PASSWORD = "<password>"
-npm run dist
+npm run site           # build into website/dist (legal pages come from docs/legal)
+npm run publish-site   # build and push to GitHub Pages
 ```
 
-Never commit certificates or passwords. See [docs/RELEASING.md](docs/RELEASING.md) for the full release
+Paste your Paddle checkout link into `CONFIG.checkoutUrl` in `website/src/assets/site.js` once Paddle
+approves you; until then the Buy buttons lead to a "get notified" contact page. See [docs/RELEASING.md](docs/RELEASING.md) for the full release
 checklist (signing, versioning, legal review, payment provider).
 
 ## 7. All scripts
@@ -115,6 +122,8 @@ checklist (signing, versioning, legal review, payment provider).
 | `npm run legal` | Regenerate EULA/privacy text files, installer licence page and third-party notices from `docs/legal/` |
 | `npm run fetch-ffmpeg` | Re-download the LGPL FFmpeg build |
 | `npm run icons` | Regenerate app, tray and installer icons from `build/icon.svg` |
+| `npm run site` | Build the website into `website/dist` |
+| `npm run publish-site` | Build and publish the website to GitHub Pages |
 
 ## 8. Where things are
 

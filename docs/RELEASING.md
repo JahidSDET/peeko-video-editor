@@ -5,13 +5,13 @@ through them before your first sale, then use the release checklist for every ve
 
 ## 1. Legal review (before the first sale)
 
-- [ ] Fill in every `[PLACEHOLDER]` in `docs/legal/` (seller name, address, country, emails, URLs, refund days, install limit).
+- [x] Seller details, emails, URLs, refund days (30) and install limit (3) are filled in `docs/legal/`.
 - [ ] Have a lawyer in your country review `EULA.md`, `PRIVACY_POLICY.md` and `TERMS_OF_SALE_AND_REFUNDS.md`.
 - [ ] Ask them specifically about:
   - **FFmpeg (LGPL v3):** Peeko runs it as a separate program, ships its licence and source location, and lets users replace it. The BtbN build used is a general-purpose build that also contains codecs Peeko does not use, including OpenH264. A slim custom build containing only what Peeko uses (WebM decoding, scaling, h264_mf, AAC, MP4, MJPEG) would reduce both size and legal surface.
   - **H.264:** Peeko encodes with Microsoft Media Foundation, which is part of Windows. It does not ship its own H.264 encoder in use.
 - [ ] Run `npm run legal` after editing anything in `docs/legal/`. It regenerates the files shipped in the app and the installer.
-- [ ] Remove the "DRAFT" notes at the top of each legal document once approved.
+- [ ] Then run `npm run publish-site` so the website's Privacy, Terms and EULA pages match.
 
 ## 2. Trademark check for "Peeko"
 
@@ -24,24 +24,14 @@ Search before you spend money on branding:
 - [ ] Domain availability (e.g. peeko.app).
 
 If the name is taken in software (class 9 / 42), rename now: change `productName` in `package.json` and
-`electron-builder.yml`, update the docs, then `npm run icons` if the logo changes.
+`electron-builder.config.cjs`, update the docs, then `npm run icons` if the logo changes.
 
-## 3. Code-signing certificate (strongly recommended)
+## 3. Code signing (strongly recommended)
 
-Without one, Windows SmartScreen warns buyers "Windows protected your PC", and many won't install.
-
-Options:
-- **Azure Trusted Signing** (Microsoft, low monthly cost, needs identity verification). electron-builder supports it via `win.azureSignOptions`.
-- **OV or EV code-signing certificate** from a certificate authority (DigiCert, Sectigo, SSL.com…). Since 2023 these come on a hardware token or cloud HSM.
-
-With a `.pfx` file:
-```powershell
-$env:CSC_LINK = "C:\path\to\certificate.pfx"
-$env:CSC_KEY_PASSWORD = "<password>"
-npm run dist
-```
-electron-builder signs `Peeko.exe`, the installer and the uninstaller automatically. Never commit the
-certificate or password to git.
+Without it, Windows SmartScreen warns buyers "Windows protected your PC", and many won't install.
+Follow **[CODE_SIGNING.md](CODE_SIGNING.md)**: Azure Trusted Signing (about US$10/month, open to
+individuals in the US), or a certificate from a certificate authority. The build signs automatically
+once the environment variables are set.
 
 ## 4. Payment provider (Paddle or Lemon Squeezy)
 

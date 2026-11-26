@@ -1,11 +1,9 @@
 # Peeko Privacy Policy
 
-> **DRAFT. Have a qualified lawyer review this before you sell.** Replace every `[PLACEHOLDER]`.
-> Publish it on your website too: Paddle, Lemon Squeezy and the Microsoft Store ask for a privacy-policy URL.
 
-**Last updated:** [DATE]
+**Last updated:** November 25, 2026
 
-Peeko is a screen recorder made by [SELLER NAME] ("we", "us"). This policy explains what Peeko does with your information. In short: **Peeko works entirely on your computer. It does not upload, share or send us anything.**
+Peeko is a screen recorder made by Jahidul Islam ("we", "us"). This policy explains what Peeko does with your information. In short: **Peeko works entirely on your computer. It does not upload, share or send us anything.**
 
 ## 1. What the app does on your computer
 
@@ -29,25 +27,25 @@ Recording only starts when you start it, and Peeko shows a timer and a recording
 
 ## 3. Information we do receive
 
-- **When you buy Peeko:** your purchase is processed by our merchant of record, [Paddle / Lemon Squeezy]. They collect your name, email address, billing country and payment details to process the order, prevent fraud, handle tax and send your receipt. Their privacy policy applies: [RESELLER PRIVACY POLICY URL]. We receive order details (name, email, country, product, price) to provide your licence and support.
+- **When you buy Peeko:** your purchase is processed by our merchant of record, Paddle. They collect your name, email address, billing country and payment details to process the order, prevent fraud, handle tax and send your receipt. Their privacy policy applies: https://www.paddle.com/legal/privacy. We receive order details (name, email, country, product, price) to provide your licence and support.
 - **When you contact support:** we receive what you send us (for example your email address, message and any screenshots or files you choose to attach) and use it only to help you.
 
-We keep purchase records for as long as tax and accounting law requires ([N] years), and support emails for up to [N] months after your issue is resolved.
+We keep purchase records for as long as tax and accounting law requires (7 years), and support emails for up to 24 months after your issue is resolved.
 
 ## 4. Your rights
 
-Depending on where you live (for example under the GDPR in the EU/UK or CCPA in California), you can ask us to access, correct, delete or export the personal information we hold about you, or object to how we use it. Email [PRIVACY EMAIL]. You can also complain to your local data-protection authority.
+Depending on where you live (for example under the GDPR in the EU/UK or CCPA in California), you can ask us to access, correct, delete or export the personal information we hold about you, or object to how we use it. Email jahidul.islam.macomb@gmail.com. You can also complain to your local data-protection authority.
 
 To delete what Peeko stores on your computer, uninstall Peeko and delete `%APPDATA%\Peeko` and your recordings folder.
 
 ## 5. Children
 
-Peeko is not directed at children under [13/16], and we do not knowingly collect their personal information.
+Peeko is not directed at children under 13, and we do not knowingly collect their personal information.
 
 ## 6. Changes
 
-If we change this policy, we will update the date above and publish the new version at [PRIVACY POLICY URL].
+If we change this policy, we will update the date above and publish the new version at https://peeko.flowgenius.tech/privacy.html.
 
 ## 7. Contact
 
-[SELLER NAME] · [SELLER ADDRESS] · [PRIVACY EMAIL]
+Jahidul Islam · 49637 Bufflehead Ln, Macomb, MI 48044, USA · jahidul.islam.macomb@gmail.com

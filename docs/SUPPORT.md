@@ -1,9 +1,9 @@
 # Peeko support
 
-- **Email:** [SUPPORT EMAIL]
-- **Help centre / FAQ:** [WEBSITE]/help (publish docs/FAQ.md there)
-- **Response time:** within [2 business days]
-- **Orders, receipts and refunds:** reply to your receipt email, or use [RESELLER ORDER LOOKUP URL]
+- **Email:** jahidul.islam.macomb@gmail.com
+- **Help centre / FAQ:** https://peeko.flowgenius.tech/#faq
+- **Response time:** within 2 business days
+- **Orders, receipts and refunds:** reply to your receipt email, or use https://paddle.net
 
 ## What to include in a support request
 

@@ -6,3 +6,7 @@ release/
 
 # LGPL FFmpeg is downloaded by scripts/fetch-ffmpeg.mjs
 resources/ffmpeg/
+
+# Built website (published to the peeko-website repo)
+website/dist/
+website/.publish/

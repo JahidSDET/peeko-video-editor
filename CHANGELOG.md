@@ -3,7 +3,7 @@
 All notable changes to Peeko. Versions follow [Semantic Versioning](https://semver.org/):
 `MAJOR.MINOR.PATCH`. Update `version` in `package.json` and add a section here for every release.
 
-## [1.0.0] - [RELEASE DATE]
+## [1.0.0] - Unreleased
 
 First public release.
 

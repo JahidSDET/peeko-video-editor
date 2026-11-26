@@ -1,17 +1,15 @@
 # Peeko End User Licence Agreement
 
-> **DRAFT. Have a qualified lawyer review this before you sell.** Replace every `[PLACEHOLDER]`.
-> Written for sales through a merchant of record (Paddle or Lemon Squeezy).
 
-**Last updated:** [DATE]
+**Last updated:** November 25, 2026
 
-This End User Licence Agreement ("Agreement") is between you ("you") and [SELLER NAME], [SELLER ADDRESS] ("we", "us"), the maker of Peeko (the "Software"). By installing or using the Software you agree to this Agreement. If you do not agree, do not install or use the Software, and request a refund under our Terms of Sale.
+This End User Licence Agreement ("Agreement") is between you ("you") and Jahidul Islam, 49637 Bufflehead Ln, Macomb, MI 48044, USA ("we", "us"), the maker of Peeko (the "Software"). By installing or using the Software you agree to this Agreement. If you do not agree, do not install or use the Software, and request a refund under our Terms of Sale.
 
 ## 1. Licence
 
 When you buy a licence, we grant you a non-exclusive, non-transferable, worldwide licence to install and use the Software:
 
-- on up to **[3]** computers that you own or control, and
+- on up to **3** computers that you own or control, and
 - for personal and commercial purposes, including making videos you sell or publish.
 
 A licence is for one person. Organisations need one licence per person who uses the Software.
@@ -50,7 +48,7 @@ Nothing in this Agreement limits your rights under those licences.
 
 ## 7. Updates and support
 
-We may provide updates. Updates are covered by this Agreement unless they come with their own terms. [Updates within version 1.x are included with your licence.] Support is provided as described at [SUPPORT URL].
+We may provide updates. Updates are covered by this Agreement unless they come with their own terms. Updates within version 1.x are included with your licence. Support is provided as described at https://peeko.flowgenius.tech/contact.html.
 
 ## 8. Termination
 
@@ -70,12 +68,12 @@ Nothing in this Agreement limits rights you have as a consumer that cannot be li
 
 ## 12. Purchases through our reseller
 
-Licences are sold by our authorised reseller and merchant of record, [Paddle.com Market Ltd / Lemon Squeezy LLC], which handles payment, tax, invoices and refunds. Your purchase is also subject to the reseller's buyer terms. Refunds are described in our Terms of Sale and Refund Policy.
+Licences are sold by our authorised reseller and merchant of record, Paddle.com Market Ltd, which handles payment, tax, invoices and refunds. Your purchase is also subject to the reseller's buyer terms. Refunds are described in our Terms of Sale and Refund Policy.
 
 ## 13. General
 
-This Agreement is governed by the laws of [COUNTRY / STATE], without regard to conflict-of-law rules. If any part of this Agreement is unenforceable, the rest stays in effect. This Agreement, together with our Privacy Policy and Terms of Sale, is the entire agreement between you and us about the Software.
+This Agreement is governed by the laws of the State of Michigan, United States, without regard to conflict-of-law rules. If any part of this Agreement is unenforceable, the rest stays in effect. This Agreement, together with our Privacy Policy and Terms of Sale, is the entire agreement between you and us about the Software.
 
 ## 14. Contact
 
-[SELLER NAME] · [SUPPORT EMAIL] · [WEBSITE]
+Jahidul Islam · jahidul.islam.macomb@gmail.com · https://peeko.flowgenius.tech

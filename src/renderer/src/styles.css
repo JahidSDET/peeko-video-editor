@@ -1013,6 +1013,7 @@ kbd {
   padding: 1px 6px;
   border-radius: 5px;
   font-size: 12px;
+  color: #fff; /* always on a dark badge over the thumbnail, in both themes */
   background: rgba(0, 0, 0, 0.75);
 }
 .play-overlay {

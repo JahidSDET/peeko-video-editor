@@ -2,7 +2,7 @@
 
 ## Install
 
-1. Download **Peeko-Setup-[VERSION].exe** from the link in your purchase email.
+1. Download **Peeko-Setup-1.0.0.exe** from the link in your purchase email.
 2. Double-click the file.
    - If Windows shows **"Windows protected your PC"**, click **More info → Run anyway**. This appears for new apps until Windows has seen enough installs of a signed app. [Remove this note once the installer is code-signed and has built SmartScreen reputation.]
 3. Read and accept the **licence agreement**.
