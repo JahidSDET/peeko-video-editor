@@ -8,6 +8,7 @@ function listen<T>(channel: string, cb: (value: T) => void): () => void {
 }
 
 const api: Api = {
+  getAppInfo: () => ipcRenderer.invoke('app:info'),
   listSources: () => ipcRenderer.invoke('sources:list'),
   selectSource: (sourceId, withSystemAudio) => ipcRenderer.invoke('capture:select', sourceId, withSystemAudio),
 

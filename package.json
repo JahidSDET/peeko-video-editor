@@ -2,6 +2,7 @@
   "name": "peeko",
   "productName": "Peeko",
   "version": "1.0.0",
+  "author": "Jahid",
   "description": "Peeko: a lightweight Windows screen recorder for tutorials, demos and educational videos.",
   "main": "./out/main/index.js",
   "private": true,

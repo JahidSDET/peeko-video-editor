@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { useId, useState, type ReactNode } from 'react'
 
 export function Segmented<T extends string | number>(props: {
   value: T
@@ -61,17 +62,71 @@ export function LevelMeter({ level, segments = 24 }: { level: number; segments?:
   )
 }
 
-export function Card(props: { title: string; icon?: ReactNode; action?: ReactNode; children: ReactNode }): ReactNode {
+function readCollapsed(id: string): boolean {
+  try {
+    return localStorage.getItem(`peeko.card.${id}`) === 'collapsed'
+  } catch {
+    return false
+  }
+}
+
+export function Card(props: {
+  title: string
+  icon?: ReactNode
+  action?: ReactNode
+  /** Makes the card collapsible; the id remembers its state between launches. */
+  collapseId?: string
+  /** Shown in the header while collapsed, e.g. the current settings. */
+  summary?: ReactNode
+  children: ReactNode
+}): ReactNode {
+  const { collapseId } = props
+  const [collapsed, setCollapsed] = useState(() => (collapseId ? readCollapsed(collapseId) : false))
+  const bodyId = useId()
+
+  const toggle = (): void => {
+    if (!collapseId) return
+    setCollapsed((c) => {
+      try {
+        localStorage.setItem(`peeko.card.${collapseId}`, c ? 'open' : 'collapsed')
+      } catch {
+        // storage unavailable: state just isn't remembered
+      }
+      return !c
+    })
+  }
+
+  if (!collapseId) {
+    return (
+      <section className="card">
+        <header className="card-head">
+          <h3>
+            {props.icon}
+            {props.title}
+          </h3>
+          {props.action}
+        </header>
+        {props.children}
+      </section>
+    )
+  }
+
   return (
-    <section className="card">
+    <section className={`card collapsible ${collapsed ? 'collapsed' : ''}`}>
       <header className="card-head">
-        <h3>
-          {props.icon}
-          {props.title}
-        </h3>
+        <button type="button" className="card-toggle" onClick={toggle} aria-expanded={!collapsed} aria-controls={bodyId}>
+          <ChevronDown size={15} className="chevron" />
+          <h3>
+            {props.icon}
+            {props.title}
+          </h3>
+          {collapsed && props.summary && <span className="card-summary">{props.summary}</span>}
+        </button>
         {props.action}
       </header>
-      {props.children}
+      <div className="card-body" id={bodyId} aria-hidden={collapsed} inert={collapsed}>
+        <div className="card-body-inner">{props.children}</div>
+      </div>
     </section>
   )
 }

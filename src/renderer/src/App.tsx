@@ -1,4 +1,4 @@
-import { CircleDot, FolderOpen, Library, Settings } from 'lucide-react'
+import { BookOpen, CircleDot, FolderOpen, Library, Settings } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ALL_DISPLAYS_ID,
@@ -10,6 +10,8 @@ import {
   type Resolution
 } from '../../shared/types'
 import logo from './assets/logo.svg'
+import ApplicationVersion from './components/ApplicationVersion'
+import HowToUsePage from './components/howto/HowToUsePage'
 import LibraryView from './components/LibraryView'
 import PreviewModal from './components/PreviewModal'
 import RecordView, { nativeHeight } from './components/RecordView'
@@ -18,7 +20,7 @@ import { formatDuration, isUsableName } from './lib/format'
 import { useRecState } from './lib/hooks'
 import { recorder } from './lib/recorder'
 
-type View = 'record' | 'library' | 'settings'
+type View = 'record' | 'library' | 'help' | 'settings'
 interface Toast {
   id: number
   kind: 'error' | 'success' | 'info'
@@ -184,6 +186,7 @@ export default function App(): ReactNode {
   const nav: { id: View; label: string; icon: ReactNode }[] = [
     { id: 'record', label: 'Record', icon: <CircleDot size={18} /> },
     { id: 'library', label: 'Recordings', icon: <Library size={18} /> },
+    { id: 'help', label: 'How to Use', icon: <BookOpen size={18} /> },
     { id: 'settings', label: 'Settings', icon: <Settings size={18} /> }
   ]
 
@@ -216,6 +219,7 @@ export default function App(): ReactNode {
               <FolderOpen size={16} />
               <span>Save folder</span>
             </button>
+            <ApplicationVersion className="sidebar-version" />
           </div>
         </nav>
 
@@ -256,6 +260,7 @@ export default function App(): ReactNode {
               onNewRecording={() => setView('record')}
             />
           )}
+          {view === 'help' && <HowToUsePage onNavigate={setView} />}
           {view === 'settings' && <SettingsView settings={settings} patch={patch} onSaveDirChanged={loadItems} />}
         </main>
       </div>

@@ -29,6 +29,8 @@ interface WebcamProps {
   error: string | null
 }
 
+const SHAPE_LABEL: Record<WebcamShape, string> = { circle: 'Circle', rect: 'Rectangle', rounded: 'Rounded' }
+
 const POSITIONS: { value: OverlayPosition; label: string }[] = [
   { value: 'top-left', label: 'Top left' },
   { value: 'top-right', label: 'Top right' },
@@ -48,6 +50,8 @@ export function WebcamCard(p: WebcamProps): ReactNode {
     <Card
       title="Webcam"
       icon={<Camera size={16} />}
+      collapseId="webcam"
+      summary={s.webcamEnabled ? `${SHAPE_LABEL[s.webcamShape]} · ${POSITIONS.find((x) => x.value === s.webcamPosition)?.label}` : 'Off'}
       action={<Toggle label="Enable webcam" checked={s.webcamEnabled} disabled={disabled} onChange={(v) => patch({ webcamEnabled: v })} />}
     >
       {!s.webcamEnabled ? (
@@ -175,6 +179,17 @@ export function MouseEffectsCard({ settings: s, patch, disabled }: MouseProps): 
     <Card
       title="Mouse effects"
       icon={<MousePointerClick size={16} />}
+      collapseId="mouse"
+      summary={
+        s.clickEnabled ? (
+          <>
+            <span className="summary-dot" style={{ background: s.clickColor }} />
+            {`${s.clickStyle[0].toUpperCase()}${s.clickStyle.slice(1)} · ${s.clickDuration} ms`}
+          </>
+        ) : (
+          'Off'
+        )
+      }
       action={
         <Toggle label="Enable mouse click highlighting" checked={s.clickEnabled} disabled={disabled} onChange={(v) => patch({ clickEnabled: v })} />
       }

@@ -1,6 +1,7 @@
 import { EyeOff, Folder, FolderOpen, Keyboard, Minimize2, Settings2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { AppSettings } from '../../../shared/types'
+import AboutSection from './AboutSection'
 import { Card, Toggle } from './ui'
 
 interface Props {
@@ -74,6 +75,8 @@ export default function SettingsView({ settings, patch, onSaveDirChanged }: Prop
             </dd>
           </dl>
         </Card>
+
+        <AboutSection />
       </div>
     </div>
   )

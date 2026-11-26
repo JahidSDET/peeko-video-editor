@@ -164,10 +164,22 @@ export interface FinishResult {
   fallbackPath?: string
 }
 
+/** Application identity, read from package.json by the main process. */
+export interface AppInfo {
+  name: string
+  version: string
+  description: string
+  author: string
+  electron: string
+  chrome: string
+  node: string
+}
+
 export type Result<T = void> = { ok: true; value: T } | { ok: false; error: string }
 
 /** The API the preload script exposes on `window.api`. */
 export interface Api {
+  getAppInfo(): Promise<AppInfo>
   listSources(): Promise<SourceList>
   selectSource(sourceId: string, withSystemAudio: boolean): Promise<void>
 

@@ -14,7 +14,7 @@ import {
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import { join } from 'node:path'
-import type { ControlAction, FinishMeta, FinishResult, RecState, SessionOptions, SourceList } from '../shared/types'
+import type { AppInfo, ControlAction, FinishMeta, FinishResult, RecState, SessionOptions, SourceList } from '../shared/types'
 import { startClickTracking, stopClickTracking } from './clicks'
 import { transcodeToMp4 } from './ffmpeg'
 import { icons } from './icons'
@@ -345,7 +345,27 @@ async function finishRecording(sender: Electron.WebContents, id: string, meta: F
 
 // ---------------------------------------------------------------- IPC
 
+/** Name and version come from package.json (productName / version), the single source of truth. */
+function appInfo(): AppInfo {
+  let pkg: { description?: string; author?: string | { name?: string } } = {}
+  try {
+    pkg = JSON.parse(fs.readFileSync(join(app.getAppPath(), 'package.json'), 'utf8'))
+  } catch {
+    // fall back to what Electron already knows
+  }
+  return {
+    name: app.getName(),
+    version: app.getVersion(),
+    description: pkg.description ?? '',
+    author: typeof pkg.author === 'string' ? pkg.author : (pkg.author?.name ?? ''),
+    electron: process.versions.electron,
+    chrome: process.versions.chrome,
+    node: process.versions.node
+  }
+}
+
 function registerIpc(): void {
+  ipcMain.handle('app:info', () => appInfo())
   ipcMain.handle('sources:list', () => listSources())
   ipcMain.handle('capture:select', (_e, sourceId: string, audio: boolean) => {
     pendingSource = { sourceId, audio }

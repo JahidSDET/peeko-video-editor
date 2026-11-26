@@ -101,7 +101,15 @@ export default function RecordView(p: Props): ReactNode {
       </div>
 
       <aside className="record-side">
-        <Card title="Audio" icon={<Volume2 size={16} />}>
+        <Card
+          title="Audio"
+          icon={<Volume2 size={16} />}
+          collapseId="audio"
+          summary={
+            [settings.micEnabled && `Mic ${settings.micVolume}%`, settings.systemAudioEnabled && 'System'].filter(Boolean).join(' + ') ||
+            'No audio'
+          }
+        >
           <div className="row between">
             <label className="row gap">
               {settings.micEnabled ? <Mic size={16} /> : <MicOff size={16} className="muted" />}
@@ -172,7 +180,12 @@ export default function RecordView(p: Props): ReactNode {
 
         <MouseEffectsCard settings={settings} patch={patch} disabled={!idle} />
 
-        <Card title="Output" icon={<Film size={16} />}>
+        <Card
+          title="Output"
+          icon={<Film size={16} />}
+          collapseId="output"
+          summary={`${settings.resolution}p · ${settings.fps} fps · ${settings.quality[0].toUpperCase()}${settings.quality.slice(1)}`}
+        >
           <Field label="Resolution" hint={native ? `Source: ${native}p` : undefined}>
             <Segmented ariaLabel="Resolution" value={settings.resolution} options={resOptions} disabled={!idle} onChange={(v) => patch({ resolution: v })} />
           </Field>
