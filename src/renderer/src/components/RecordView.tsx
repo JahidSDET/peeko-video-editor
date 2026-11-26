@@ -13,7 +13,9 @@ import {
   type Resolution
 } from '../../../shared/types'
 import { cleanFileName, formatDuration, isUsableName } from '../lib/format'
-import { useAudioInputs, useMicPreview } from '../lib/hooks'
+import { useAudioInputs, useMicPreview, useVideoInputs, useWebcamStream } from '../lib/hooks'
+import { MouseEffectsCard, WebcamCard } from './EffectsCards'
+import LayoutPreview from './LayoutPreview'
 import SourcePicker from './SourcePicker'
 import { Card, Field, LevelMeter, Segmented, Toggle } from './ui'
 
@@ -51,6 +53,9 @@ export default function RecordView(p: Props): ReactNode {
   const { devices, refresh } = useAudioInputs()
   const preview = useMicPreview(idle && settings.micEnabled, settings.micDeviceId, settings.micVolume, refresh)
   const micLevel = idle ? preview.level : state.micLevel
+  const cams = useVideoInputs()
+  // The setup preview releases the camera while recording; the recorder opens its own.
+  const cam = useWebcamStream(idle && settings.webcamEnabled, settings.webcamDeviceId, cams.refresh)
 
   const native = nativeHeight(p.selectedId, p.sources, p.displays)
   const resOptions = (['720', '1080', '1440'] as Resolution[]).map((r) => {
@@ -84,6 +89,15 @@ export default function RecordView(p: Props): ReactNode {
           loading={p.loadingSources}
           disabled={!idle}
         />
+        {(settings.webcamEnabled || settings.clickEnabled) && (
+          <LayoutPreview
+            settings={settings}
+            sources={p.sources}
+            displays={p.displays}
+            selectedId={p.selectedId}
+            webcam={cam.stream}
+          />
+        )}
       </div>
 
       <aside className="record-side">
@@ -145,6 +159,18 @@ export default function RecordView(p: Props): ReactNode {
           </div>
           <p className="hint">Records everything you hear through your speakers or headphones.</p>
         </Card>
+
+        <WebcamCard
+          settings={settings}
+          patch={patch}
+          disabled={!idle}
+          devices={cams.devices}
+          onRefreshDevices={cams.refresh}
+          stream={cam.stream}
+          error={cam.error}
+        />
+
+        <MouseEffectsCard settings={settings} patch={patch} disabled={!idle} />
 
         <Card title="Output" icon={<Film size={16} />}>
           <Field label="Resolution" hint={native ? `Source: ${native}p` : undefined}>

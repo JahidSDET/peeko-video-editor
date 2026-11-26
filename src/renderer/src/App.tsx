@@ -152,6 +152,12 @@ export default function App(): ReactNode {
 
   useEffect(
     () =>
+      recorder.onWarning((text) => toast({ kind: 'info', text })),
+    [toast]
+  )
+
+  useEffect(
+    () =>
       recorder.onFinished((res) => {
         if (res.ok && res.item) {
           const item = res.item

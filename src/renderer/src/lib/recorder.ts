@@ -1,5 +1,6 @@
 import {
   ALL_DISPLAYS_ID,
+  type ClickEvent,
   IDLE_STATE,
   RESOLUTION_HEIGHT,
   type AppSettings,
@@ -8,6 +9,7 @@ import {
   type FinishResult,
   type RecState
 } from '../../../shared/types'
+import { Compositor, type BasePart } from './compositor'
 
 export interface StartOptions {
   sourceId: string
@@ -34,6 +36,28 @@ function captureBitrate(s: AppSettings): number {
   const h = RESOLUTION_HEIGHT[s.resolution]
   const pixels = ((h * 16) / 9) * h
   return Math.round(Math.min(40e6, Math.max(6e6, pixels * s.fps * 0.15)))
+}
+
+export function webcamConstraints(deviceId: string, fps: number): MediaTrackConstraints {
+  return {
+    deviceId: deviceId ? { exact: deviceId } : undefined,
+    width: { ideal: 1280 },
+    height: { ideal: 720 },
+    frameRate: { ideal: fps, max: 60 }
+  }
+}
+
+/** The output resolution box (16:9) the canvas never needs to exceed. */
+function targetBox(s: AppSettings): { w: number; h: number } {
+  const h = RESOLUTION_HEIGHT[s.resolution]
+  return { w: Math.round((h * 16) / 9), h }
+}
+
+/** Scale (w, h) down to fit the box, keeping aspect ratio and even dimensions. */
+function fitInside(w: number, h: number, box: { w: number; h: number }): { w: number; h: number } {
+  const k = Math.min(1, box.w / w, box.h / h)
+  const even = (n: number): number => Math.max(2, Math.round((n * k) / 2) * 2)
+  return { w: even(w), h: even(h) }
 }
 
 export function micConstraints(deviceId: string): MediaTrackConstraints {
@@ -67,6 +91,7 @@ function describeError(err: unknown, stage: string): Error {
 
 type Listener = (state: RecState) => void
 type FinishListener = (result: FinishResult) => void
+type WarningListener = (message: string) => void
 
 /**
  * Owns the whole capture pipeline: display + loopback streams, microphone,
@@ -77,6 +102,9 @@ class RecorderEngine {
   private state: RecState = { ...IDLE_STATE }
   private listeners = new Set<Listener>()
   private finishListeners = new Set<FinishListener>()
+  private warningListeners = new Set<WarningListener>()
+  private compositor: Compositor | null = null
+  private offClick: (() => void) | null = null
 
   private streams: MediaStream[] = []
   private extraTracks: MediaStreamTrack[] = []
@@ -93,7 +121,6 @@ class RecorderEngine {
   private segmentStart = 0
   private accumulated = 0
   private ticker: number | null = null
-  private compositeTimer: number | null = null
   private cancelCountdown: (() => void) | null = null
 
   getState(): RecState {
@@ -104,6 +131,16 @@ class RecorderEngine {
     this.listeners.add(fn)
     fn(this.state)
     return () => this.listeners.delete(fn)
+  }
+
+  /** Non-fatal problems (webcam lost, click hook unavailable) the user should know about. */
+  onWarning(fn: WarningListener): () => void {
+    this.warningListeners.add(fn)
+    return () => this.warningListeners.delete(fn)
+  }
+
+  private warn(message: string): void {
+    for (const fn of this.warningListeners) fn(message)
   }
 
   onFinished(fn: FinishListener): () => void {
@@ -150,7 +187,21 @@ class RecorderEngine {
 
       this.sessionId = await window.api.recBegin()
       this.ticker = window.setInterval(() => this.tick(), 100)
-      await window.api.sessionStart()
+
+      const s = o.settings
+      const trackClicks = s.clickEnabled && (s.clickLeft || s.clickRight) && this.compositor !== null
+      if (trackClicks) {
+        this.offClick = window.api.onClick((c: ClickEvent) => {
+          if (this.state.status !== 'recording') return
+          if (c.button === 'left' ? !s.clickLeft : !s.clickRight) return
+          this.compositor?.addClick(c)
+        })
+      }
+      const displayId = o.sources.find((x) => x.id === o.sourceId)?.displayId ?? ''
+      const session = await window.api.sessionStart({ sourceId: o.sourceId, displayId, trackClicks })
+      if (trackClicks && !session.clicksActive) {
+        this.warn('Mouse click highlighting is unavailable on this system. Recording continues without it.')
+      }
 
       if (o.settings.countdown > 0 && !(await this.countdown(o.settings.countdown))) {
         await this.abort()
@@ -180,53 +231,89 @@ class RecorderEngine {
     }
   }
 
+  /** Wraps a stream in a playing, muted <video> once its size is known. */
+  private async videoFor(ms: MediaStream): Promise<HTMLVideoElement> {
+    const video = document.createElement('video')
+    video.muted = true
+    video.playsInline = true
+    video.srcObject = new MediaStream(ms.getVideoTracks())
+    await video.play()
+    for (let i = 0; i < 50 && !video.videoWidth; i++) await new Promise((r) => setTimeout(r, 20))
+    this.videoEls.push(video)
+    return video
+  }
+
   private async acquireVideo(o: StartOptions): Promise<MediaStreamTrack> {
-    const { fps, systemAudioEnabled } = o.settings
-    if (o.sourceId !== ALL_DISPLAYS_ID) {
+    const { fps, systemAudioEnabled, webcamEnabled, clickEnabled } = o.settings
+    const multi = o.sourceId === ALL_DISPLAYS_ID
+
+    if (!multi && !webcamEnabled && !clickEnabled) {
+      // Plain recording: hand the screen track straight to MediaRecorder.
       const ms = await this.grab(o.sourceId, systemAudioEnabled, fps)
       const track = ms.getVideoTracks()[0]
       if (!track) throw new Error('Screen capture failed: no video track was returned.')
       track.contentHint = 'detail' // favour sharp text over smooth motion
       return track
     }
-    // Every monitor composited into one canvas, laid out like Windows arranges them.
-    const screens = o.sources.filter((s) => s.kind === 'screen')
-    const parts: { video: HTMLVideoElement; display: DisplayInfo }[] = []
-    for (const [i, s] of screens.entries()) {
-      const ms = await this.grab(s.id, systemAudioEnabled && i === 0, fps)
-      const video = document.createElement('video')
-      video.muted = true
-      video.srcObject = new MediaStream(ms.getVideoTracks())
-      await video.play()
-      this.videoEls.push(video)
-      parts.push({ video, display: o.displays.find((d) => d.id === s.displayId) ?? o.displays[i] ?? o.displays[0] })
+
+    // Overlays or several monitors: compose every frame on a canvas.
+    const box = targetBox(o.settings)
+    const parts: BasePart[] = []
+    let size: { w: number; h: number }
+    if (!multi) {
+      const ms = await this.grab(o.sourceId, systemAudioEnabled, fps)
+      const screenTrack = ms.getVideoTracks()[0]
+      if (!screenTrack) throw new Error('Screen capture failed: no video track was returned.')
+      const video = await this.videoFor(ms)
+      parts.push({ video, area: { x: 0, y: 0, w: 1, h: 1 } })
+      size = fitInside(video.videoWidth || box.w, video.videoHeight || box.h, box)
+      // If the captured window closes, save what we have.
+      screenTrack.addEventListener('ended', () => void this.stop())
+    } else {
+      // Every monitor laid out the way Windows arranges them.
+      const screens = o.sources.filter((s) => s.kind === 'screen')
+      const placed: { video: HTMLVideoElement; d: DisplayInfo }[] = []
+      for (const [i, s] of screens.entries()) {
+        const ms = await this.grab(s.id, systemAudioEnabled && i === 0, fps)
+        const video = await this.videoFor(ms)
+        placed.push({ video, d: o.displays.find((d) => d.id === s.displayId) ?? o.displays[i] ?? o.displays[0] })
+      }
+      const minX = Math.min(...placed.map((p) => p.d.bounds.x))
+      const minY = Math.min(...placed.map((p) => p.d.bounds.y))
+      const maxX = Math.max(...placed.map((p) => p.d.bounds.x + p.d.bounds.width))
+      const maxY = Math.max(...placed.map((p) => p.d.bounds.y + p.d.bounds.height))
+      const uw = maxX - minX
+      const uh = maxY - minY
+      for (const { video, d } of placed) {
+        parts.push({
+          video,
+          area: { x: (d.bounds.x - minX) / uw, y: (d.bounds.y - minY) / uh, w: d.bounds.width / uw, h: d.bounds.height / uh }
+        })
+      }
+      const scale = Math.max(...placed.map((p) => p.d.scaleFactor))
+      size = fitInside(uw * scale, uh * scale, box)
     }
-    return this.composite(parts, fps)
+
+    const comp = new Compositor(parts, size.w, size.h, fps, o.settings)
+    this.compositor = comp
+    if (webcamEnabled) await this.attachWebcam(comp, o.settings)
+    return comp.track
   }
 
-  private composite(parts: { video: HTMLVideoElement; display: DisplayInfo }[], fps: number): MediaStreamTrack {
-    const minX = Math.min(...parts.map((p) => p.display.bounds.x))
-    const minY = Math.min(...parts.map((p) => p.display.bounds.y))
-    const maxX = Math.max(...parts.map((p) => p.display.bounds.x + p.display.bounds.width))
-    const maxY = Math.max(...parts.map((p) => p.display.bounds.y + p.display.bounds.height))
-    const scale = Math.min(Math.max(...parts.map((p) => p.display.scaleFactor)), 7680 / (maxX - minX))
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.round(((maxX - minX) * scale) / 2) * 2
-    canvas.height = Math.round(((maxY - minY) * scale) / 2) * 2
-    const ctx = canvas.getContext('2d', { alpha: false })!
-    const draw = (): void => {
-      ctx.fillStyle = '#000'
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
-      for (const { video, display: d } of parts) {
-        ctx.drawImage(video, (d.bounds.x - minX) * scale, (d.bounds.y - minY) * scale, d.bounds.width * scale, d.bounds.height * scale)
-      }
+  /** The webcam is optional: any failure leaves the screen recording running. */
+  private async attachWebcam(comp: Compositor, s: AppSettings): Promise<void> {
+    try {
+      const cam = await navigator.mediaDevices.getUserMedia({ video: webcamConstraints(s.webcamDeviceId, s.fps), audio: false })
+      this.streams.push(cam)
+      const video = await this.videoFor(cam)
+      comp.setWebcam(video)
+      cam.getVideoTracks()[0]?.addEventListener('ended', () => {
+        comp.setWebcam(null)
+        this.warn('Webcam disconnected. The screen recording continues without it.')
+      })
+    } catch (err) {
+      this.warn(`${describeError(err, 'Webcam').message} Recording continues without the webcam.`)
     }
-    draw()
-    // setInterval (not rAF) so drawing continues while the window is minimized.
-    this.compositeTimer = window.setInterval(draw, 1000 / fps)
-    const track = canvas.captureStream(fps).getVideoTracks()[0]
-    this.extraTracks.push(track)
-    return track
   }
 
   private async buildAudio(o: StartOptions): Promise<MediaStreamTrack | null> {
@@ -365,8 +452,10 @@ class RecorderEngine {
   }
 
   private releaseMedia(): void {
-    if (this.compositeTimer) window.clearInterval(this.compositeTimer)
-    this.compositeTimer = null
+    this.offClick?.()
+    this.offClick = null
+    this.compositor?.stop()
+    this.compositor = null
     for (const s of this.streams) s.getTracks().forEach((t) => t.stop())
     for (const t of this.extraTracks) t.stop()
     for (const v of this.videoEls) v.srcObject = null

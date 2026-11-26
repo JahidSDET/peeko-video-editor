@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import type { Api, ControlAction, RecState } from '../shared/types'
+import type { Api, ClickEvent, ControlAction, RecState } from '../shared/types'
 
 function listen<T>(channel: string, cb: (value: T) => void): () => void {
   const handler = (_e: IpcRendererEvent, value: T): void => cb(value)
@@ -21,11 +21,12 @@ const api: Api = {
   recCancel: (sessionId) => ipcRenderer.invoke('rec:cancel', sessionId),
   onSaveProgress: (cb) => listen<number>('rec:progress', cb),
 
-  sessionStart: () => ipcRenderer.invoke('session:start'),
+  sessionStart: (opts) => ipcRenderer.invoke('session:start', opts),
   sessionEnd: () => ipcRenderer.invoke('session:end'),
   sendState: (state) => ipcRenderer.send('rec:state', state),
   onState: (cb) => listen<RecState>('rec:state', cb),
   onControl: (cb) => listen<ControlAction>('control', cb),
+  onClick: (cb) => listen<ClickEvent>('mouse:click', cb),
   control: (action) => ipcRenderer.send('control', action),
 
   listRecordings: () => ipcRenderer.invoke('library:list'),

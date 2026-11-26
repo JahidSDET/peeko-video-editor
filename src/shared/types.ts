@@ -5,6 +5,13 @@ export type FrameRate = 24 | 30 | 60
 export type Quality = 'low' | 'medium' | 'high'
 export type Countdown = 0 | 3 | 5 | 10
 
+export type OverlayPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+export type WebcamShape = 'circle' | 'rect' | 'rounded'
+export type EffectSize = 'small' | 'medium' | 'large'
+export type WebcamBackdrop = 'none' | 'shadow' | 'dark' | 'light' | 'peeko'
+export type ClickStyle = 'ripple' | 'pulse' | 'double'
+export type ClickDuration = 300 | 500 | 800
+
 export interface AppSettings {
   saveDir: string
   resolution: Resolution
@@ -21,6 +28,23 @@ export interface AppSettings {
   /** Keep the app's own windows out of the captured video. */
   hideAppFromCapture: boolean
   lastSourceId: string
+
+  webcamEnabled: boolean
+  webcamDeviceId: string
+  webcamPosition: OverlayPosition
+  webcamShape: WebcamShape
+  webcamSize: EffectSize
+  webcamBorder: boolean
+  webcamBackdrop: WebcamBackdrop
+
+  clickEnabled: boolean
+  /** CSS hex colour. */
+  clickColor: string
+  clickSize: EffectSize
+  clickDuration: ClickDuration
+  clickStyle: ClickStyle
+  clickLeft: boolean
+  clickRight: boolean
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -35,7 +59,23 @@ export const DEFAULT_SETTINGS: AppSettings = {
   systemAudioEnabled: true,
   minimizeOnRecord: true,
   hideAppFromCapture: true,
-  lastSourceId: ''
+  lastSourceId: '',
+
+  webcamEnabled: false,
+  webcamDeviceId: '',
+  webcamPosition: 'bottom-right',
+  webcamShape: 'circle',
+  webcamSize: 'medium',
+  webcamBorder: true,
+  webcamBackdrop: 'shadow',
+
+  clickEnabled: false,
+  clickColor: '#FFD43B',
+  clickSize: 'medium',
+  clickDuration: 500,
+  clickStyle: 'ripple',
+  clickLeft: true,
+  clickRight: true
 }
 
 export const RESOLUTION_HEIGHT: Record<Resolution, number> = { '720': 720, '1080': 1080, '1440': 1440 }
@@ -94,6 +134,21 @@ export const IDLE_STATE: RecState = { status: 'idle', elapsedMs: 0, countdown: 0
 
 export type ControlAction = 'toggle' | 'pause' | 'stop' | 'cancel'
 
+/** Which capture target the main process maps global mouse clicks onto. */
+export interface SessionOptions {
+  sourceId: string
+  /** desktopCapturer display_id for screen sources. */
+  displayId: string
+  trackClicks: boolean
+}
+
+/** A mouse click, normalised to the captured area (0–1 on each axis). */
+export interface ClickEvent {
+  x: number
+  y: number
+  button: 'left' | 'right'
+}
+
 export interface FinishMeta {
   durationMs: number
   hasAudio: boolean
@@ -126,11 +181,13 @@ export interface Api {
   recCancel(sessionId: string): Promise<void>
   onSaveProgress(cb: (progress: number) => void): () => void
 
-  sessionStart(): Promise<void>
+  /** Resolves with whether global click tracking could be started. */
+  sessionStart(opts: SessionOptions): Promise<{ clicksActive: boolean }>
   sessionEnd(): Promise<void>
   sendState(state: RecState): void
   onState(cb: (state: RecState) => void): () => void
   onControl(cb: (action: ControlAction) => void): () => void
+  onClick(cb: (click: ClickEvent) => void): () => void
   control(action: ControlAction): void
 
   listRecordings(): Promise<RecordingItem[]>

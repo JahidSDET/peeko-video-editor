@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { RecState } from '../../../shared/types'
-import { micConstraints, readLevel, recorder } from './recorder'
+import { micConstraints, readLevel, recorder, webcamConstraints } from './recorder'
 
 export function useRecState(): RecState {
   const [state, setState] = useState<RecState>(recorder.getState())
@@ -96,4 +96,72 @@ export function useMicPreview(
   }, [gainNode, volume])
 
   return { level, error }
+}
+
+export function useVideoInputs(): { devices: MediaDeviceInfo[]; refresh: () => void } {
+  const [devices, setDevices] = useState<MediaDeviceInfo[]>([])
+  const refresh = (): void => {
+    navigator.mediaDevices
+      .enumerateDevices()
+      .then((all) => setDevices(all.filter((d) => d.kind === 'videoinput')))
+      .catch(() => setDevices([]))
+  }
+  useEffect(() => {
+    refresh()
+    navigator.mediaDevices.addEventListener('devicechange', refresh)
+    return () => navigator.mediaDevices.removeEventListener('devicechange', refresh)
+  }, [])
+  return { devices, refresh }
+}
+
+/** Live webcam stream for the setup screen; released when disabled. */
+export function useWebcamStream(
+  enabled: boolean,
+  deviceId: string,
+  onOpened?: () => void
+): { stream: MediaStream | null; error: string | null } {
+  const [stream, setStream] = useState<MediaStream | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    if (!enabled) {
+      setStream(null)
+      setError(null)
+      return
+    }
+    let cancelled = false
+    let opened: MediaStream | null = null
+    navigator.mediaDevices
+      .getUserMedia({ video: webcamConstraints(deviceId, 30), audio: false })
+      .then((s) => {
+        if (cancelled) return s.getTracks().forEach((t) => t.stop())
+        opened = s
+        setStream(s)
+        setError(null)
+        onOpened?.()
+        s.getVideoTracks()[0]?.addEventListener('ended', () => {
+          setStream(null)
+          setError('Webcam disconnected.')
+        })
+      })
+      .catch((err: DOMException) => {
+        if (cancelled) return
+        setStream(null)
+        setError(
+          err.name === 'NotAllowedError'
+            ? 'Camera permission was denied.'
+            : err.name === 'NotReadableError'
+              ? 'The webcam is in use by another app.'
+              : err.name === 'OverconstrainedError'
+                ? 'The selected webcam is not available.'
+                : 'No webcam detected.'
+        )
+      })
+    return () => {
+      cancelled = true
+      opened?.getTracks().forEach((t) => t.stop())
+      setStream(null)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, deviceId])
+  return { stream, error }
 }

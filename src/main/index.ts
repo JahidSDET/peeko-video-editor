@@ -14,7 +14,8 @@ import {
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import { join } from 'node:path'
-import type { ControlAction, FinishMeta, FinishResult, RecState, SourceList } from '../shared/types'
+import type { ControlAction, FinishMeta, FinishResult, RecState, SessionOptions, SourceList } from '../shared/types'
+import { startClickTracking, stopClickTracking } from './clicks'
 import { transcodeToMp4 } from './ffmpeg'
 import { icons } from './icons'
 import {
@@ -385,8 +386,14 @@ function registerIpc(): void {
     fs.rmSync(s.file, { force: true })
   })
 
-  ipcMain.handle('session:start', () => {
+  ipcMain.handle('session:start', (_e, opts: SessionOptions) => {
     const settings = getSettings()
+    let clicksActive = false
+    if (opts?.trackClicks && mainWindow) {
+      clicksActive = startClickTracking(opts, mainWindow, () =>
+        barWindow && barWindow.isVisible() ? barWindow.getBounds() : null
+      )
+    }
     if (!barWindow) barWindow = createBarWindow()
     const bar = barWindow
     const show = (): void => {
@@ -399,8 +406,10 @@ function registerIpc(): void {
       mainWindow.setContentProtection(settings.hideAppFromCapture)
       if (settings.minimizeOnRecord) mainWindow.minimize()
     }
+    return { clicksActive }
   })
   ipcMain.handle('session:end', () => {
+    stopClickTracking()
     barWindow?.hide()
     if (mainWindow) {
       mainWindow.setContentProtection(false)
@@ -455,6 +464,7 @@ app.on('window-all-closed', () => {
 
 app.on('will-quit', () => {
   globalShortcut.unregisterAll()
+  stopClickTracking()
   for (const s of sessions.values()) {
     s.stream.destroy()
     fs.rmSync(s.file, { force: true })
