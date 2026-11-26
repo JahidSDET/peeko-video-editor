@@ -45,6 +45,8 @@ Built with Electron, React, TypeScript, Vite and FFmpeg.
 
 ## Development
 
+Full setup, testing and packaging steps: **[HowToSetup.md](HowToSetup.md)**.
+
 ```powershell
 npm install        # also downloads + verifies the LGPL FFmpeg into resources/ffmpeg
 npm run dev        # run with hot reload

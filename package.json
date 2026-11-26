@@ -6,6 +6,9 @@
   "description": "Peeko: a lightweight Windows screen recorder for tutorials, demos and educational videos.",
   "main": "./out/main/index.js",
   "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
