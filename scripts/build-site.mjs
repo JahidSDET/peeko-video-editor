@@ -3,7 +3,7 @@
 //     <!--ILL:name--> (inline SVG illustration) and <!--ICON:check--> markers
 //   - docs/legal/*.md: rendered to privacy.html, terms.html, eula.html, licenses.html,
 //     so the website always matches the documents shipped in the app.
-// Run with: npm run site        Add --cname to write the CNAME file for the custom domain.
+// Run with: npm run site        (writes CNAME for the custom domain; add --no-cname to skip)
 import fs from 'node:fs'
 import path from 'node:path'
 import { marked } from 'marked'
@@ -165,8 +165,10 @@ fs.writeFileSync(
   path.join(dist, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${SITE}/${p}</loc></url>`).join('\n')}\n</urlset>\n`
 )
-if (process.argv.includes('--cname')) fs.writeFileSync(path.join(dist, 'CNAME'), `${DOMAIN}\n`)
+// GitHub Pages reads the custom domain from this file; publishing without it would disconnect the domain.
+const withCname = !process.argv.includes('--no-cname')
+if (withCname) fs.writeFileSync(path.join(dist, 'CNAME'), `${DOMAIN}\n`)
 
 const left = fs.readdirSync(dist).filter((f) => f.endsWith('.html')).filter((f) => /<!--(HEAD|HEADER|FOOTER|ILL|ICON)/.test(fs.readFileSync(path.join(dist, f), 'utf8')))
 if (left.length) throw new Error(`Unrendered markers in ${left.join(', ')}`)
-console.log(`Website built in website/dist (${fs.readdirSync(dist).length} entries) for ${SITE}${process.argv.includes('--cname') ? ' with CNAME' : ''}`)
+console.log(`Website built in website/dist (${fs.readdirSync(dist).length} entries) for ${SITE}${withCname ? ` (custom domain ${DOMAIN})` : ''}`)

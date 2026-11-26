@@ -1,5 +1,5 @@
 // Builds the website and pushes it to the public GitHub Pages repository.
-// Run with: npm run publish-site            (add --cname once DNS for the custom domain is set up)
+// Run with: npm run publish-site   (publishes to https://peeko.flowgenius.tech)
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'

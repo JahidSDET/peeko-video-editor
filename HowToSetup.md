@@ -98,7 +98,9 @@ secrets or passwords.
 ## 6b. Website
 
 The marketing website lives in `website/src` and is published to GitHub Pages
-(repository `JahidSDET/peeko-website`):
+(repository `JahidSDET/peeko-website`) at **https://peeko.flowgenius.tech**. The domain is a DNS
+`CNAME` record `peeko → jahidsdet.github.io` at Hostinger, plus the `CNAME` file the build writes
+automatically. Don't remove either, or the site falls back to GitHub's address.
 
 ```powershell
 npm run site           # build into website/dist (legal pages come from docs/legal)
