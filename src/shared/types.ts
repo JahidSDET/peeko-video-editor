@@ -1,0 +1,140 @@
+// Types shared by the main process, the preload bridge and the renderer.
+
+export type Resolution = '720' | '1080' | '1440'
+export type FrameRate = 24 | 30 | 60
+export type Quality = 'low' | 'medium' | 'high'
+export type Countdown = 0 | 3 | 5 | 10
+
+export interface AppSettings {
+  saveDir: string
+  resolution: Resolution
+  fps: FrameRate
+  quality: Quality
+  countdown: Countdown
+  micEnabled: boolean
+  micDeviceId: string
+  /** Microphone gain in percent, 0–200. */
+  micVolume: number
+  systemAudioEnabled: boolean
+  /** Minimize the main window while recording. */
+  minimizeOnRecord: boolean
+  /** Keep the app's own windows out of the captured video. */
+  hideAppFromCapture: boolean
+  lastSourceId: string
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  saveDir: '',
+  resolution: '1080',
+  fps: 30,
+  quality: 'high',
+  countdown: 3,
+  micEnabled: true,
+  micDeviceId: '',
+  micVolume: 100,
+  systemAudioEnabled: true,
+  minimizeOnRecord: true,
+  hideAppFromCapture: true,
+  lastSourceId: ''
+}
+
+export const RESOLUTION_HEIGHT: Record<Resolution, number> = { '720': 720, '1080': 1080, '1440': 1440 }
+
+/** Pseudo source id that composites every monitor into one video. */
+export const ALL_DISPLAYS_ID = 'all-displays'
+
+export interface CaptureSource {
+  id: string
+  name: string
+  kind: 'screen' | 'window'
+  thumbnail: string
+  appIcon: string | null
+  displayId: string
+}
+
+export interface DisplayInfo {
+  id: string
+  label: string
+  bounds: { x: number; y: number; width: number; height: number }
+  scaleFactor: number
+  primary: boolean
+}
+
+export interface SourceList {
+  sources: CaptureSource[]
+  displays: DisplayInfo[]
+}
+
+export interface RecordingItem {
+  path: string
+  fileName: string
+  name: string
+  sizeBytes: number
+  createdAt: number
+  durationMs: number
+  width: number
+  height: number
+  url: string
+  thumbUrl: string | null
+}
+
+export type RecStatus = 'idle' | 'preparing' | 'countdown' | 'recording' | 'paused' | 'saving'
+
+export interface RecState {
+  status: RecStatus
+  elapsedMs: number
+  countdown: number
+  /** 0–1 microphone input level. */
+  micLevel: number
+  /** 0–1 MP4 conversion progress. */
+  saveProgress: number
+}
+
+export const IDLE_STATE: RecState = { status: 'idle', elapsedMs: 0, countdown: 0, micLevel: 0, saveProgress: 0 }
+
+export type ControlAction = 'toggle' | 'pause' | 'stop' | 'cancel'
+
+export interface FinishMeta {
+  durationMs: number
+  hasAudio: boolean
+}
+
+export interface FinishResult {
+  ok: boolean
+  item?: RecordingItem
+  error?: string
+  /** When conversion fails, the raw capture is kept here so nothing is lost. */
+  fallbackPath?: string
+}
+
+export type Result<T = void> = { ok: true; value: T } | { ok: false; error: string }
+
+/** The API the preload script exposes on `window.api`. */
+export interface Api {
+  listSources(): Promise<SourceList>
+  selectSource(sourceId: string, withSystemAudio: boolean): Promise<void>
+
+  getSettings(): Promise<AppSettings>
+  updateSettings(patch: Partial<AppSettings>): Promise<AppSettings>
+  chooseSaveDir(): Promise<string | null>
+
+  recBegin(): Promise<string>
+  recChunk(sessionId: string, data: Uint8Array): void
+  recFinish(sessionId: string, meta: FinishMeta): Promise<FinishResult>
+  recCancel(sessionId: string): Promise<void>
+  onSaveProgress(cb: (progress: number) => void): () => void
+
+  sessionStart(): Promise<void>
+  sessionEnd(): Promise<void>
+  sendState(state: RecState): void
+  onState(cb: (state: RecState) => void): () => void
+  onControl(cb: (action: ControlAction) => void): () => void
+  control(action: ControlAction): void
+
+  listRecordings(): Promise<RecordingItem[]>
+  renameRecording(path: string, newName: string): Promise<Result<RecordingItem>>
+  deleteRecording(path: string): Promise<Result>
+  showInFolder(path: string): Promise<void>
+  openFile(path: string): Promise<void>
+  openSaveDir(): Promise<void>
+}
