@@ -28,3 +28,13 @@ export function formatDate(ts: number): string {
     minute: '2-digit'
   })
 }
+
+/** Mirrors the main process: strips characters Windows forbids in file names. */
+export function cleanFileName(name: string): string {
+  return name.replace(/[<>:"/\|?*\u0000-\u001f]/g, '').trim().replace(/[. ]+$/, '').slice(0, 150)
+}
+
+/** True when the name still has something left after cleaning. */
+export function isUsableName(name: string): boolean {
+  return cleanFileName(name).length > 0
+}

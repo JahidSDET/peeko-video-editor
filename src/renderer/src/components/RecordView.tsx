@@ -1,4 +1,4 @@
-import { Circle, Film, Mic, MicOff, Pause, Play, Square, Volume2 } from 'lucide-react'
+import { Check, Circle, Clapperboard, Film, Mic, MicOff, Pause, Play, Square, Volume2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import {
   ALL_DISPLAYS_ID,
@@ -12,7 +12,7 @@ import {
   type RecState,
   type Resolution
 } from '../../../shared/types'
-import { formatDuration } from '../lib/format'
+import { cleanFileName, formatDuration, isUsableName } from '../lib/format'
 import { useAudioInputs, useMicPreview } from '../lib/hooks'
 import SourcePicker from './SourcePicker'
 import { Card, Field, LevelMeter, Segmented, Toggle } from './ui'
@@ -63,6 +63,8 @@ export default function RecordView(p: Props): ReactNode {
     }
   })
   const nothingSelected = !p.sources.some((s) => s.id === p.selectedId) && p.selectedId !== ALL_DISPLAYS_ID
+  const nameMissing = !isUsableName(p.recordingName)
+  const canStart = idle && !nothingSelected && !nameMissing
 
   return (
     <div className="record-view">
@@ -188,22 +190,32 @@ export default function RecordView(p: Props): ReactNode {
         </Card>
 
         <div className="record-actions">
-          <label className="name-field">
-            <span className="field-label">
-              <span>Video name</span>
-              <small>Optional</small>
+          <label className={`name-field ${nameMissing && idle ? 'missing' : 'ready'}`}>
+            <span className="name-head">
+              <span className="name-icon">
+                <Clapperboard size={15} />
+              </span>
+              <span className="name-title">
+                Video name <span className="required">*</span>
+              </span>
+              {!nameMissing && <Check size={15} className="name-ok" aria-label="Name set" />}
             </span>
             <input
-              className="input"
+              className="input name-input"
               value={p.recordingName}
               maxLength={150}
               disabled={!idle}
+              required
+              aria-required="true"
               placeholder="e.g. How to set up VS Code"
               onChange={(e) => p.onRecordingNameChange(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && idle && !nothingSelected) p.onStart()
+                if (e.key === 'Enter' && canStart) p.onStart()
               }}
             />
+            <span className="name-hint">
+              {nameMissing ? 'Give your video a name to enable recording.' : `Saves as “${cleanFileName(p.recordingName)}.mp4”`}
+            </span>
           </label>
           {active ? (
             <div className={`live-panel ${state.status}`}>
@@ -226,8 +238,10 @@ export default function RecordView(p: Props): ReactNode {
             <button
               className="btn record"
               onClick={p.onStart}
-              disabled={!idle || nothingSelected}
-              title={nothingSelected ? 'Select a screen or window first' : 'Ctrl+Shift+R'}
+              disabled={!canStart}
+              title={
+                nothingSelected ? 'Select a screen or window first' : nameMissing ? 'Enter a video name first' : 'Ctrl+Shift+R'
+              }
             >
               <Circle size={18} fill="currentColor" />
               {state.status === 'preparing' ? 'Preparing…' : state.status === 'countdown' ? `Starting in ${state.countdown}…` : 'Start recording'}

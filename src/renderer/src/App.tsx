@@ -14,7 +14,7 @@ import LibraryView from './components/LibraryView'
 import PreviewModal from './components/PreviewModal'
 import RecordView, { nativeHeight } from './components/RecordView'
 import SettingsView from './components/SettingsView'
-import { formatDuration } from './lib/format'
+import { formatDuration, isUsableName } from './lib/format'
 import { useRecState } from './lib/hooks'
 import { recorder } from './lib/recorder'
 
@@ -117,6 +117,11 @@ export default function App(): ReactNode {
     if (!settings) return
     if (!selectedId) {
       toast({ kind: 'error', text: 'Select a screen or window to record first.' })
+      setView('record')
+      return
+    }
+    if (!isUsableName(recordingName)) {
+      toast({ kind: 'error', text: 'Give your video a name before recording.' })
       setView('record')
       return
     }
