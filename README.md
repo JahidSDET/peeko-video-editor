@@ -37,26 +37,47 @@ Built with Electron, React, TypeScript, Vite and FFmpeg.
    With webcam or click effects on (or "All displays"), the frames are composed on a canvas first
    (`src/renderer/src/lib/compositor.ts`). Without them, the screen track goes straight to the recorder.
 3. One-second WebM chunks stream to a temp file through IPC, so memory use stays flat on long recordings.
-4. On stop, FFmpeg converts the file to MP4. It scales to fit the target resolution without upscaling,
-   outputs constant frame rate, uses CRF quality, resamples audio against its timestamps to prevent
-   drift, and adds `+faststart`. If conversion fails, the raw WebM is kept in your save folder.
+4. On stop, a bundled **LGPL build of FFmpeg** converts the file to MP4. It scales to fit the target
+   resolution without upscaling, outputs constant frame rate, and encodes H.264 (High profile) with
+   **Windows' Media Foundation encoder** (`h264_mf`): hardware first, then Windows' software encoder.
+   Quality presets map to bitrates scaled by resolution and fps. Audio is resampled against its
+   timestamps to prevent drift, and `+faststart` is added. If conversion fails, the raw WebM is kept.
 
 ## Development
 
 ```powershell
-npm install
+npm install        # also downloads + verifies the LGPL FFmpeg into resources/ffmpeg
 npm run dev        # run with hot reload
 npm run typecheck
 npm run build      # production bundle in out/
 npm run start      # run the production bundle
-npm run dist       # Windows installer in release/
+npm run dist       # Windows installer in release/ (fetches FFmpeg, rebuilds legal files)
+npm run legal      # regenerate EULA/privacy txt, installer licence page, third-party notices
+npm run fetch-ffmpeg  # re-download the LGPL FFmpeg build
 npm run icons      # regenerate app/tray/installer icons from build/icon.svg
 ```
 
 The Peeko logo's source is [`build/icon.svg`](build/icon.svg). After editing it, run `npm run icons` to regenerate
 `build/icon.ico`, `build/icon.png`, `resources/*.png` and the in-app logo.
 
-Requirements: Windows 10 (version 2004) or later, and Node.js 20+. FFmpeg is bundled through `ffmpeg-static`.
+Requirements: Windows 10 (version 2004) or later, and Node.js 20+.
+
+## Selling Peeko: documents
+
+| Document | File |
+| --- | --- |
+| End user licence agreement (shown in the installer) | [docs/legal/EULA.md](docs/legal/EULA.md) |
+| Privacy policy | [docs/legal/PRIVACY_POLICY.md](docs/legal/PRIVACY_POLICY.md) |
+| Terms of sale and refunds | [docs/legal/TERMS_OF_SALE_AND_REFUNDS.md](docs/legal/TERMS_OF_SALE_AND_REFUNDS.md) |
+| Third-party licences (generated) | [docs/legal/THIRD_PARTY_LICENSES.md](docs/legal/THIRD_PARTY_LICENSES.md) |
+| System requirements | [docs/SYSTEM_REQUIREMENTS.md](docs/SYSTEM_REQUIREMENTS.md) |
+| Install / uninstall guide | [docs/INSTALL.md](docs/INSTALL.md) |
+| FAQ and troubleshooting | [docs/FAQ.md](docs/FAQ.md) |
+| Support | [docs/SUPPORT.md](docs/SUPPORT.md) |
+| Changelog | [CHANGELOG.md](CHANGELOG.md) |
+| Release checklist: signing, trademark, Paddle/Lemon Squeezy, legal review | [docs/RELEASING.md](docs/RELEASING.md) |
+
+The legal documents are **drafts with `[PLACEHOLDERS]`**. Have a lawyer review them before you sell.
 
 ## Project layout
 

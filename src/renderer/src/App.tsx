@@ -12,6 +12,7 @@ import {
 import logo from './assets/logo.svg'
 import ApplicationVersion from './components/ApplicationVersion'
 import HowToUsePage from './components/howto/HowToUsePage'
+import ThemeToggle from './components/ThemeToggle'
 import LibraryView from './components/LibraryView'
 import PreviewModal from './components/PreviewModal'
 import RecordView, { nativeHeight } from './components/RecordView'
@@ -19,6 +20,7 @@ import SettingsView from './components/SettingsView'
 import { formatDuration, isUsableName } from './lib/format'
 import { useRecState } from './lib/hooks'
 import { recorder } from './lib/recorder'
+import { setThemeSetting } from './lib/theme'
 
 type View = 'record' | 'library' | 'help' | 'settings'
 interface Toast {
@@ -45,6 +47,11 @@ export default function App(): ReactNode {
     const id = Date.now() + Math.random()
     setToasts((all) => [...all, { ...t, id }])
     window.setTimeout(() => setToasts((all) => all.filter((x) => x.id !== id)), t.kind === 'error' ? 9000 : 5000)
+  }, [])
+
+  const changeTheme = useCallback((theme: AppSettings['theme']) => {
+    setSettings((s) => (s ? { ...s, theme } : s))
+    void setThemeSetting(theme)
   }, [])
 
   const patch = useCallback((p: Partial<AppSettings>) => {
@@ -203,19 +210,26 @@ export default function App(): ReactNode {
             {state.status === 'paused' ? 'Paused' : 'REC'} <span className="mono">{formatDuration(state.elapsedMs)}</span>
           </div>
         )}
+        <ThemeToggle onChange={changeTheme} />
       </header>
 
       <div className="body">
         <nav className="sidebar">
           {nav.map((n) => (
-            <button key={n.id} className={`nav-item ${view === n.id ? 'active' : ''}`} onClick={() => setView(n.id)}>
+            <button
+              key={n.id}
+              className={`nav-item ${view === n.id ? 'active' : ''}`}
+              onClick={() => setView(n.id)}
+              title={n.label}
+              aria-label={n.label}
+            >
               {n.icon}
               <span>{n.label}</span>
               {n.id === 'library' && items.length > 0 && <span className="nav-count">{items.length}</span>}
             </button>
           ))}
           <div className="sidebar-foot">
-            <button className="nav-item subtle" onClick={() => window.api.openSaveDir()}>
+            <button className="nav-item subtle" onClick={() => window.api.openSaveDir()} title="Open save folder" aria-label="Open save folder">
               <FolderOpen size={16} />
               <span>Save folder</span>
             </button>
@@ -261,7 +275,7 @@ export default function App(): ReactNode {
             />
           )}
           {view === 'help' && <HowToUsePage onNavigate={setView} />}
-          {view === 'settings' && <SettingsView settings={settings} patch={patch} onSaveDirChanged={loadItems} />}
+          {view === 'settings' && <SettingsView settings={settings} patch={patch} onSaveDirChanged={loadItems} onThemeChange={changeTheme} />}
         </main>
       </div>
 

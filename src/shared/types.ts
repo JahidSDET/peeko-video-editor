@@ -11,6 +11,8 @@ export type EffectSize = 'small' | 'medium' | 'large'
 export type WebcamBackdrop = 'none' | 'shadow' | 'dark' | 'light' | 'peeko'
 export type ClickStyle = 'ripple' | 'pulse' | 'double'
 export type ClickDuration = 300 | 500 | 800
+export type ThemeSetting = 'system' | 'light' | 'dark'
+export type ResolvedTheme = 'light' | 'dark'
 
 export interface AppSettings {
   saveDir: string
@@ -28,6 +30,7 @@ export interface AppSettings {
   /** Keep the app's own windows out of the captured video. */
   hideAppFromCapture: boolean
   lastSourceId: string
+  theme: ThemeSetting
 
   webcamEnabled: boolean
   webcamDeviceId: string
@@ -60,6 +63,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   minimizeOnRecord: true,
   hideAppFromCapture: true,
   lastSourceId: '',
+  theme: 'system',
 
   webcamEnabled: false,
   webcamDeviceId: '',
@@ -164,6 +168,8 @@ export interface FinishResult {
   fallbackPath?: string
 }
 
+export type LegalDoc = 'EULA' | 'PRIVACY_POLICY' | 'TERMS_OF_SALE_AND_REFUNDS' | 'THIRD_PARTY_NOTICES'
+
 /** Application identity, read from package.json by the main process. */
 export interface AppInfo {
   name: string
@@ -180,6 +186,12 @@ export type Result<T = void> = { ok: true; value: T } | { ok: false; error: stri
 /** The API the preload script exposes on `window.api`. */
 export interface Api {
   getAppInfo(): Promise<AppInfo>
+  /** Opens a bundled legal document in the default text viewer. */
+  openLegal(doc: LegalDoc): Promise<boolean>
+  /** The theme actually shown (system setting resolved). */
+  getTheme(): Promise<ResolvedTheme>
+  setTheme(theme: ThemeSetting): Promise<ResolvedTheme>
+  onTheme(cb: (theme: ResolvedTheme) => void): () => void
   listSources(): Promise<SourceList>
   selectSource(sourceId: string, withSystemAudio: boolean): Promise<void>
 

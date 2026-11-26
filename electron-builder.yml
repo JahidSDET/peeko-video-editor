@@ -1,5 +1,6 @@
 appId: com.local.peeko
 productName: Peeko
+copyright: Copyright © 2026 [SELLER NAME]
 directories:
   buildResources: build
   output: release
@@ -7,16 +8,27 @@ files:
   - out/**
   - package.json
 extraResources:
+  # Tray/window icons
   - from: resources
     to: icons
-asarUnpack:
-  - node_modules/ffmpeg-static/**
+    filter:
+      - '*.png'
+  # LGPL FFmpeg (fetched by `npm run fetch-ffmpeg`, never committed)
+  - from: resources/ffmpeg
+    to: ffmpeg
+  # EULA, privacy policy and third-party notices, readable offline from Settings → About
+  - from: resources/legal
+    to: legal
 win:
   icon: build/icon.ico
   target:
     - nsis
   artifactName: ${productName}-Setup-${version}.${ext}
+  # Code signing: set CSC_LINK + CSC_KEY_PASSWORD (or Azure Trusted Signing) before
+  # `npm run dist`. See docs/RELEASING.md.
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
+  # Buyers must accept the EULA before installing.
+  license: build/license.txt

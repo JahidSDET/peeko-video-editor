@@ -228,69 +228,70 @@ export default function RecordView(p: Props): ReactNode {
           <p className="hint">Saved as MP4 (H.264 + AAC).</p>
         </Card>
 
-        <div className="record-actions">
-          <label className={`name-field ${nameMissing && idle ? 'missing' : 'ready'}`}>
-            <span className="name-head">
-              <span className="name-icon">
-                <Clapperboard size={15} />
-              </span>
-              <span className="name-title">
-                Video name <span className="required">*</span>
-              </span>
-              {!nameMissing && <Check size={15} className="name-ok" aria-label="Name set" />}
-            </span>
-            <input
-              className="input name-input"
-              value={p.recordingName}
-              maxLength={150}
-              disabled={!idle}
-              required
-              aria-required="true"
-              placeholder="e.g. How to set up VS Code"
-              onChange={(e) => p.onRecordingNameChange(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && canStart) p.onStart()
-              }}
-            />
-            <span className="name-hint">
-              {nameMissing ? 'Give your video a name to enable recording.' : `Saves as “${cleanFileName(p.recordingName)}.mp4”`}
-            </span>
-          </label>
-          {active ? (
-            <div className={`live-panel ${state.status}`}>
-              <div className="live-time">
-                <span className="rec-dot" />
-                <span className="mono">{formatDuration(state.elapsedMs)}</span>
-                <span className="live-label">{state.status === 'paused' ? 'Paused' : 'Recording'}</span>
-              </div>
-              <div className="row gap">
-                <button className="btn secondary" onClick={p.onPause}>
-                  {state.status === 'paused' ? <Play size={16} /> : <Pause size={16} />}
-                  {state.status === 'paused' ? 'Resume' : 'Pause'}
-                </button>
-                <button className="btn danger" onClick={p.onStop}>
-                  <Square size={14} fill="currentColor" /> Stop
-                </button>
-              </div>
-            </div>
-          ) : (
-            <button
-              className="btn record"
-              onClick={p.onStart}
-              disabled={!canStart}
-              title={
-                nothingSelected ? 'Select a screen or window first' : nameMissing ? 'Enter a video name first' : 'Ctrl+Shift+R'
-              }
-            >
-              <Circle size={18} fill="currentColor" />
-              {state.status === 'preparing' ? 'Preparing…' : state.status === 'countdown' ? `Starting in ${state.countdown}…` : 'Start recording'}
-            </button>
-          )}
-          <p className="hint center">
-            <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> start/stop · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> pause
-          </p>
-        </div>
       </aside>
+
+      <div className="record-actions">
+        <label className={`name-field ${nameMissing && idle ? 'missing' : 'ready'}`}>
+          <span className="name-head">
+            <span className="name-icon">
+              <Clapperboard size={15} />
+            </span>
+            <span className="name-title">
+              Video name <span className="required">*</span>
+            </span>
+            {!nameMissing && <Check size={15} className="name-ok" aria-label="Name set" />}
+          </span>
+          <input
+            className="input name-input"
+            value={p.recordingName}
+            maxLength={150}
+            disabled={!idle}
+            required
+            aria-required="true"
+            placeholder="e.g. How to set up VS Code"
+            onChange={(e) => p.onRecordingNameChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && canStart) p.onStart()
+            }}
+          />
+          <span className="name-hint">
+            {nameMissing ? 'Give your video a name to enable recording.' : `Saves as “${cleanFileName(p.recordingName)}.mp4”`}
+          </span>
+        </label>
+        {active ? (
+          <div className={`live-panel ${state.status}`}>
+            <div className="live-time">
+              <span className="rec-dot" />
+              <span className="mono">{formatDuration(state.elapsedMs)}</span>
+              <span className="live-label">{state.status === 'paused' ? 'Paused' : 'Recording'}</span>
+            </div>
+            <div className="row gap">
+              <button className="btn secondary" onClick={p.onPause}>
+                {state.status === 'paused' ? <Play size={16} /> : <Pause size={16} />}
+                {state.status === 'paused' ? 'Resume' : 'Pause'}
+              </button>
+              <button className="btn danger" onClick={p.onStop}>
+                <Square size={14} fill="currentColor" /> Stop
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            className="btn record"
+            onClick={p.onStart}
+            disabled={!canStart}
+            title={
+              nothingSelected ? 'Select a screen or window first' : nameMissing ? 'Enter a video name first' : 'Ctrl+Shift+R'
+            }
+          >
+            <Circle size={18} fill="currentColor" />
+            {state.status === 'preparing' ? 'Preparing…' : state.status === 'countdown' ? `Starting in ${state.countdown}…` : 'Start recording'}
+          </button>
+        )}
+        <p className="hint center">
+          <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> start/stop · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> pause
+        </p>
+      </div>
     </div>
   )
 }

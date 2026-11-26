@@ -1,6 +1,6 @@
-import { EyeOff, Folder, FolderOpen, Keyboard, Minimize2, Settings2 } from 'lucide-react'
+import { EyeOff, Folder, FolderOpen, Keyboard, Minimize2, Monitor, Moon, Palette, Settings2, Sun } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { AppSettings } from '../../../shared/types'
+import type { AppSettings, ThemeSetting } from '../../../shared/types'
 import AboutSection from './AboutSection'
 import { Card, Toggle } from './ui'
 
@@ -8,9 +8,10 @@ interface Props {
   settings: AppSettings
   patch: (p: Partial<AppSettings>) => void
   onSaveDirChanged: () => void
+  onThemeChange: (t: ThemeSetting) => void
 }
 
-export default function SettingsView({ settings, patch, onSaveDirChanged }: Props): ReactNode {
+export default function SettingsView({ settings, patch, onSaveDirChanged, onThemeChange }: Props): ReactNode {
   const chooseDir = async (): Promise<void> => {
     const dir = await window.api.chooseSaveDir()
     if (dir) {
@@ -29,6 +30,36 @@ export default function SettingsView({ settings, patch, onSaveDirChanged }: Prop
       </div>
 
       <div className="settings-grid">
+        <Card title="Appearance" icon={<Palette size={16} />}>
+          <div className="setting-row flush-top">
+            <div className="setting-text">
+              <span>Theme</span>
+              <small>System follows your Windows light/dark setting.</small>
+            </div>
+          </div>
+          <div className="segmented theme-options" role="radiogroup" aria-label="Theme">
+            {(
+              [
+                { value: 'light', label: 'Light', icon: <Sun size={14} /> },
+                { value: 'dark', label: 'Dark', icon: <Moon size={14} /> },
+                { value: 'system', label: 'System', icon: <Monitor size={14} /> }
+              ] as const
+            ).map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                role="radio"
+                aria-checked={settings.theme === o.value}
+                className={settings.theme === o.value ? 'active' : ''}
+                onClick={() => onThemeChange(o.value)}
+              >
+                {o.icon}
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </Card>
+
         <Card title="Save location" icon={<Folder size={16} />}>
           <div className="path-box mono" title={settings.saveDir}>
             {settings.saveDir}

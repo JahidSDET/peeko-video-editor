@@ -7,7 +7,8 @@ export default function ApplicationVersion({ className = '' }: { className?: str
   if (!info) return <span className={`app-version ${className}`} aria-hidden="true">&nbsp;</span>
   return (
     <span className={`app-version ${className}`} title={`${info.name} version ${info.version}`}>
-      {info.name} <span className="mono">v{info.version}</span>
+      <span className="app-version-name">{info.name} </span>
+      <span className="mono">v{info.version}</span>
     </span>
   )
 }

@@ -13,11 +13,13 @@
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
-    "dist": "npm run build && electron-builder --win",
-    "icons": "electron scripts/make-icons.cjs"
+    "dist": "node scripts/fetch-ffmpeg.mjs && npm run legal && npm run build && electron-builder --win",
+    "icons": "electron scripts/make-icons.cjs",
+    "postinstall": "node scripts/fetch-ffmpeg.mjs",
+    "fetch-ffmpeg": "node scripts/fetch-ffmpeg.mjs --force",
+    "legal": "node scripts/build-legal.mjs"
   },
   "dependencies": {
-    "ffmpeg-static": "^5.3.0",
     "koffi": "^3.3.8",
     "lucide-react": "^1.80.0",
     "react": "^19.3.1",

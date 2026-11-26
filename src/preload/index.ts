@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import type { Api, ClickEvent, ControlAction, RecState } from '../shared/types'
+import type { Api, ClickEvent, ControlAction, RecState, ResolvedTheme } from '../shared/types'
 
 function listen<T>(channel: string, cb: (value: T) => void): () => void {
   const handler = (_e: IpcRendererEvent, value: T): void => cb(value)
@@ -9,6 +9,10 @@ function listen<T>(channel: string, cb: (value: T) => void): () => void {
 
 const api: Api = {
   getAppInfo: () => ipcRenderer.invoke('app:info'),
+  openLegal: (doc) => ipcRenderer.invoke('app:open-legal', doc),
+  getTheme: () => ipcRenderer.invoke('theme:get'),
+  setTheme: (theme) => ipcRenderer.invoke('theme:set', theme),
+  onTheme: (cb) => listen<ResolvedTheme>('theme:changed', cb),
   listSources: () => ipcRenderer.invoke('sources:list'),
   selectSource: (sourceId, withSystemAudio) => ipcRenderer.invoke('capture:select', sourceId, withSystemAudio),
 

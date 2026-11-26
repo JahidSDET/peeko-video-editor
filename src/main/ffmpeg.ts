@@ -1,15 +1,28 @@
+import { app } from 'electron'
 import { spawn } from 'node:child_process'
-import ffmpegStatic from 'ffmpeg-static'
+import fs from 'node:fs'
+import { join } from 'node:path'
 import { RESOLUTION_HEIGHT, type Quality, type Resolution } from '../shared/types'
 
-// In a packaged app the binary lives outside the asar archive.
-export const ffmpegPath = String(ffmpegStatic ?? 'ffmpeg').replace('app.asar', 'app.asar.unpacked')
+// Peeko ships an LGPL build of FFmpeg (no GPL parts, no libx264) in
+// resources/ffmpeg; `npm run fetch-ffmpeg` puts it there. H.264 is encoded by
+// Windows' own Media Foundation encoder (h264_mf), which ships with Windows.
+export const ffmpegPath = app.isPackaged
+  ? join(process.resourcesPath, 'ffmpeg', 'ffmpeg.exe')
+  : join(app.getAppPath(), 'resources', 'ffmpeg', 'ffmpeg.exe')
 
-const QUALITY: Record<Quality, { crf: number; preset: string }> = {
-  low: { crf: 28, preset: 'veryfast' },
-  medium: { crf: 23, preset: 'veryfast' },
-  high: { crf: 18, preset: 'fast' }
+export function ffmpegAvailable(): boolean {
+  return fs.existsSync(ffmpegPath)
 }
+
+/** Bits per pixel per frame; scaled by output size and frame rate. */
+const QUALITY_BPP: Record<Quality, number> = { low: 0.06, medium: 0.09, high: 0.14 }
+
+/** Hardware encoder first (fast, low CPU), then Windows' software encoder. */
+const ENCODER_ATTEMPTS: { label: string; args: string[] }[] = [
+  { label: 'hardware', args: ['-hw_encoding', '1'] },
+  { label: 'software', args: ['-hw_encoding', '0'] }
+]
 
 export interface TranscodeOptions {
   resolution: Resolution
@@ -21,6 +34,10 @@ export interface TranscodeOptions {
 
 function run(args: string[], onStderr?: (text: string) => void): Promise<{ code: number; stderr: string }> {
   return new Promise((resolve, reject) => {
+    if (!ffmpegAvailable()) {
+      reject(new Error('FFmpeg is missing. Run "npm run fetch-ffmpeg" (development) or reinstall Peeko.'))
+      return
+    }
     const proc = spawn(ffmpegPath, args, { windowsHide: true })
     let stderr = ''
     proc.stderr.setEncoding('utf8')
@@ -52,7 +69,7 @@ export async function transcodeToMp4(
 ): Promise<void> {
   const h = RESOLUTION_HEIGHT[opts.resolution]
   const w = Math.round((h * 16) / 9)
-  const q = QUALITY[opts.quality]
+  const bitrate = Math.round(Math.max(1.5e6, Math.min(40e6, w * h * opts.fps * QUALITY_BPP[opts.quality])))
   // Fit inside the target box, never upscale, and keep even dimensions for H.264.
   const vf = [
     `scale=w='min(${w},iw)':h='min(${h},ih)':force_original_aspect_ratio=decrease:flags=lanczos`,
@@ -60,33 +77,41 @@ export async function transcodeToMp4(
     `fps=${opts.fps}`
   ].join(',')
 
-  const args = [
-    '-hide_banner', '-y',
-    '-fflags', '+genpts',
-    '-i', input,
-    '-map', '0:v:0',
-    ...(opts.hasAudio ? ['-map', '0:a:0?'] : []),
-    '-vf', vf,
-    '-c:v', 'libx264', '-preset', q.preset, '-crf', String(q.crf),
-    '-pix_fmt', 'yuv420p',
-    ...(opts.hasAudio
-      ? ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-af', 'aresample=async=1:first_pts=0']
-      : ['-an']),
-    '-movflags', '+faststart',
-    output
-  ]
-
   const total = Math.max(1, opts.durationMs)
-  const { code, stderr } = await run(args, (chunk) => {
-    const m = /time=(\S+)/.exec(chunk)
-    const t = m ? parseTime(m[1]) : null
-    if (t !== null) onProgress(Math.min(0.99, t / total))
-  })
-  if (code !== 0) {
-    const lastLines = stderr.trim().split(/\r?\n/).slice(-3).join(' ')
-    throw new Error(`FFmpeg exited with code ${code}: ${lastLines}`)
+  let lastError = ''
+  for (const encoder of ENCODER_ATTEMPTS) {
+    const args = [
+      '-hide_banner', '-y',
+      '-fflags', '+genpts',
+      '-i', input,
+      '-map', '0:v:0',
+      ...(opts.hasAudio ? ['-map', '0:a:0?'] : []),
+      '-vf', vf,
+      '-pix_fmt', 'nv12',
+      '-c:v', 'h264_mf', ...encoder.args,
+      '-rate_control', 'u_vbr', '-b:v', String(bitrate),
+      '-profile:v', '100', // H.264 High profile
+      '-g', String(opts.fps * 2),
+      ...(opts.hasAudio
+        ? ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-af', 'aresample=async=1:first_pts=0']
+        : ['-an']),
+      '-movflags', '+faststart',
+      output
+    ]
+    onProgress(0)
+    const { code, stderr } = await run(args, (chunk) => {
+      const m = /time=(\S+)/.exec(chunk)
+      const t = m ? parseTime(m[1]) : null
+      if (t !== null) onProgress(Math.min(0.99, t / total))
+    })
+    if (code === 0) {
+      onProgress(1)
+      return
+    }
+    lastError = `${encoder.label} encoder: ${stderr.trim().split(/\r?\n/).slice(-2).join(' ')}`
+    fs.rmSync(output, { force: true })
   }
-  onProgress(1)
+  throw new Error(`Windows could not encode H.264 (${lastError}). On Windows "N" editions, install the Media Feature Pack.`)
 }
 
 export interface ProbeResult {

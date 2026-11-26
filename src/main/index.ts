@@ -6,6 +6,7 @@ import {
   globalShortcut,
   ipcMain,
   Menu,
+  nativeTheme,
   screen,
   session,
   shell,
@@ -14,7 +15,7 @@ import {
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import { join } from 'node:path'
-import type { AppInfo, ControlAction, FinishMeta, FinishResult, RecState, SessionOptions, SourceList } from '../shared/types'
+import type { AppInfo, LegalDoc, ResolvedTheme, ThemeSetting, ControlAction, FinishMeta, FinishResult, RecState, SessionOptions, SourceList } from '../shared/types'
 import { startClickTracking, stopClickTracking } from './clicks'
 import { transcodeToMp4 } from './ffmpeg'
 import { icons } from './icons'
@@ -45,6 +46,32 @@ if (!app.requestSingleInstanceLock()) app.quit()
 registerMediaScheme()
 app.setAppUserModelId('com.local.peeko')
 
+// ---------------------------------------------------------------- theme
+
+const resolvedTheme = (): ResolvedTheme => (nativeTheme.shouldUseDarkColors ? 'dark' : 'light')
+
+/** Native window colours that must match the CSS theme (title bar buttons, background). */
+function themeColors(): { bg: string; bar: string; symbol: string } {
+  return resolvedTheme() === 'dark'
+    ? { bg: '#110f1d', bar: '#110f1d', symbol: '#c9c5e2' }
+    : { bg: '#e9e9f3', bar: '#ececf5', symbol: '#4a4766' }
+}
+
+function applyThemeToWindows(): void {
+  const c = themeColors()
+  const theme = resolvedTheme()
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.setBackgroundColor(c.bg)
+    try {
+      mainWindow.setTitleBarOverlay({ color: c.bar, symbolColor: c.symbol, height: 44 })
+    } catch {
+      // overlay not supported on this platform
+    }
+    mainWindow.webContents.send('theme:changed', theme)
+  }
+  if (barWindow && !barWindow.isDestroyed()) barWindow.webContents.send('theme:changed', theme)
+}
+
 // ---------------------------------------------------------------- windows
 
 function loadRenderer(win: BrowserWindow, hash = ''): void {
@@ -67,14 +94,14 @@ function createMainWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 780,
-    minWidth: 980,
-    minHeight: 660,
+    minWidth: 640,
+    minHeight: 520,
     show: false,
     title: 'Peeko',
     icon: icons.app(),
-    backgroundColor: '#0e1014',
+    backgroundColor: themeColors().bg,
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#0e1014', symbolColor: '#c9ccd6', height: 44 },
+    titleBarOverlay: { color: themeColors().bar, symbolColor: themeColors().symbol, height: 44 },
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,
@@ -366,6 +393,22 @@ function appInfo(): AppInfo {
 
 function registerIpc(): void {
   ipcMain.handle('app:info', () => appInfo())
+  ipcMain.handle('theme:get', () => resolvedTheme())
+  ipcMain.handle('app:open-legal', async (_e, doc: LegalDoc) => {
+    const allowed: LegalDoc[] = ['EULA', 'PRIVACY_POLICY', 'TERMS_OF_SALE_AND_REFUNDS', 'THIRD_PARTY_NOTICES']
+    if (!allowed.includes(doc)) return false
+    const dir = app.isPackaged ? join(process.resourcesPath, 'legal') : join(app.getAppPath(), 'resources', 'legal')
+    const file = join(dir, `${doc}.txt`)
+    if (!fs.existsSync(file)) return false
+    return (await shell.openPath(file)) === ''
+  })
+  ipcMain.handle('theme:set', (_e, theme: ThemeSetting) => {
+    const t: ThemeSetting = theme === 'light' || theme === 'dark' ? theme : 'system'
+    updateSettings({ theme: t })
+    nativeTheme.themeSource = t
+    applyThemeToWindows()
+    return resolvedTheme()
+  })
   ipcMain.handle('sources:list', () => listSources())
   ipcMain.handle('capture:select', (_e, sourceId: string, audio: boolean) => {
     pendingSource = { sourceId, audio }
@@ -466,6 +509,9 @@ app.on('second-instance', showMain)
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null)
+  nativeTheme.themeSource = getSettings().theme ?? 'system'
+  // Follow Windows when the user picked "System".
+  nativeTheme.on('updated', applyThemeToWindows)
   handleMediaProtocol()
   setupCapture()
   registerIpc()

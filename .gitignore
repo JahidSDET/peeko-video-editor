@@ -3,3 +3,6 @@ out/
 release/
 *.log
 *.tsbuildinfo
+
+# LGPL FFmpeg is downloaded by scripts/fetch-ffmpeg.mjs
+resources/ffmpeg/
