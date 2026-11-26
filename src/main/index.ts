@@ -25,6 +25,7 @@ import {
   openFile,
   registerMediaScheme,
   renameRecording,
+  sanitizeFileName,
   showInFolder
 } from './library'
 import { getSettings, updateSettings } from './settings'
@@ -279,10 +280,12 @@ interface RecSession {
 }
 const sessions = new Map<string, RecSession>()
 
-function uniqueOutputPath(dir: string): string {
+function uniqueOutputPath(dir: string, name?: string): string {
   const d = new Date()
   const p = (n: number): string => String(n).padStart(2, '0')
-  const base = `Recording ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`
+  const base =
+    sanitizeFileName(name ?? '') ||
+    `Recording ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`
   let file = join(dir, `${base}.mp4`)
   for (let i = 2; fs.existsSync(file); i++) file = join(dir, `${base} (${i}).mp4`)
   return file
@@ -306,7 +309,7 @@ async function finishRecording(sender: Electron.WebContents, id: string, meta: F
   }
 
   const settings = getSettings()
-  const output = uniqueOutputPath(settings.saveDir)
+  const output = uniqueOutputPath(settings.saveDir, meta.name)
   try {
     await fs.promises.mkdir(settings.saveDir, { recursive: true })
     await transcodeToMp4(

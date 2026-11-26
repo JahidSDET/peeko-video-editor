@@ -14,6 +14,8 @@ export interface StartOptions {
   sources: CaptureSource[]
   displays: DisplayInfo[]
   settings: AppSettings
+  /** Optional file name for the finished video. */
+  name?: string
 }
 
 const MIME_CANDIDATES = [
@@ -87,6 +89,7 @@ class RecorderEngine {
   private sessionId: string | null = null
   private writes: Promise<void> = Promise.resolve()
   private hasAudio = false
+  private name = ''
   private segmentStart = 0
   private accumulated = 0
   private ticker: number | null = null
@@ -127,6 +130,7 @@ class RecorderEngine {
   async start(o: StartOptions): Promise<void> {
     if (this.state.status !== 'idle') return
     this.set({ ...IDLE_STATE, status: 'preparing' })
+    this.name = o.name?.trim() ?? ''
     try {
       const videoTrack = await this.acquireVideo(o)
       const audioTrack = await this.buildAudio(o)
@@ -348,7 +352,7 @@ class RecorderEngine {
     const off = window.api.onSaveProgress((p) => this.set({ saveProgress: p }))
     let result: FinishResult
     try {
-      result = await window.api.recFinish(id, { durationMs, hasAudio: this.hasAudio })
+      result = await window.api.recFinish(id, { durationMs, hasAudio: this.hasAudio, name: this.name || undefined })
     } catch (err) {
       result = { ok: false, error: (err as Error).message }
     } finally {

@@ -97,6 +97,8 @@ export type ControlAction = 'toggle' | 'pause' | 'stop' | 'cancel'
 export interface FinishMeta {
   durationMs: number
   hasAudio: boolean
+  /** Optional file name chosen before recording (without extension). */
+  name?: string
 }
 
 export interface FinishResult {

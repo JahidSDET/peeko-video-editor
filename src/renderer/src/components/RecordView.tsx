@@ -28,6 +28,8 @@ interface Props {
   loadingSources: boolean
   state: RecState
   onStart: () => void
+  recordingName: string
+  onRecordingNameChange: (name: string) => void
   onPause: () => void
   onStop: () => void
 }
@@ -186,6 +188,23 @@ export default function RecordView(p: Props): ReactNode {
         </Card>
 
         <div className="record-actions">
+          <label className="name-field">
+            <span className="field-label">
+              <span>Video name</span>
+              <small>Optional</small>
+            </span>
+            <input
+              className="input"
+              value={p.recordingName}
+              maxLength={150}
+              disabled={!idle}
+              placeholder="e.g. How to set up VS Code"
+              onChange={(e) => p.onRecordingNameChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && idle && !nothingSelected) p.onStart()
+              }}
+            />
+          </label>
           {active ? (
             <div className={`live-panel ${state.status}`}>
               <div className="live-time">

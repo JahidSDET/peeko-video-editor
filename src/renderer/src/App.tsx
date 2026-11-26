@@ -35,6 +35,7 @@ export default function App(): ReactNode {
   const [items, setItems] = useState<RecordingItem[]>([])
   const [loadingItems, setLoadingItems] = useState(false)
   const [preview, setPreview] = useState<{ item: RecordingItem; isNew: boolean } | null>(null)
+  const [recordingName, setRecordingName] = useState('')
   const [toasts, setToasts] = useState<Toast[]>([])
   const state = useRecState()
 
@@ -120,12 +121,12 @@ export default function App(): ReactNode {
       return
     }
     try {
-      await recorder.start({ sourceId: selectedId, sources, displays, settings })
+      await recorder.start({ sourceId: selectedId, sources, displays, settings, name: recordingName })
     } catch (err) {
       toast({ kind: 'error', text: (err as Error).message })
       void loadSources()
     }
-  }, [settings, selectedId, sources, displays, toast, loadSources])
+  }, [settings, selectedId, sources, displays, recordingName, toast, loadSources])
 
   // Tray, hotkeys and the mini bar all arrive here.
   const startRef = useRef(start)
@@ -152,6 +153,7 @@ export default function App(): ReactNode {
           setItems((all) => [item, ...all.filter((i) => i.path !== item.path)])
           setView('library')
           setPreview({ item, isNew: true })
+          setRecordingName('')
         } else {
           const fallback = res.fallbackPath
           toast({
@@ -219,6 +221,8 @@ export default function App(): ReactNode {
               loadingSources={loadingSources}
               state={state}
               onStart={start}
+              recordingName={recordingName}
+              onRecordingNameChange={setRecordingName}
               onPause={() => recorder.togglePause()}
               onStop={() => void recorder.stop()}
             />
@@ -229,6 +233,14 @@ export default function App(): ReactNode {
               loading={loadingItems}
               saveDir={settings.saveDir}
               onOpen={(item) => setPreview({ item, isNew: false })}
+              onDelete={async (item) => {
+                const res = await window.api.deleteRecording(item.path)
+                if (res.ok) {
+                  setItems((all) => all.filter((i) => i.path !== item.path))
+                  toast({ kind: 'info', text: `“${item.name}” moved to the Recycle Bin.` })
+                } else toast({ kind: 'error', text: res.error })
+                return res.ok
+              }}
               onRefresh={loadItems}
               onNewRecording={() => setView('record')}
             />

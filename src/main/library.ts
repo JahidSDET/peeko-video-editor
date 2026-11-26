@@ -91,10 +91,15 @@ function assertManaged(file: string): void {
 
 const INVALID_CHARS = /[<>:"/\\|?*\u0000-\u001f]/g
 
+/** Make a user-typed name safe to use as a Windows file name. */
+export function sanitizeFileName(name: string): string {
+  return name.replace(INVALID_CHARS, '').trim().replace(/[. ]+$/, '').slice(0, 150)
+}
+
 export async function renameRecording(file: string, newName: string): Promise<Result<RecordingItem>> {
   try {
     assertManaged(file)
-    const clean = newName.replace(INVALID_CHARS, '').trim().replace(/[. ]+$/, '').slice(0, 150)
+    const clean = sanitizeFileName(newName)
     if (!clean) return { ok: false, error: 'Please enter a valid name.' }
     const target = join(dirname(file), `${clean}.mp4`)
     if (target.toLowerCase() !== file.toLowerCase() && fs.existsSync(target)) {

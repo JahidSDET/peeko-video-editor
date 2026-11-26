@@ -672,6 +672,15 @@ kbd {
 .record-actions {
   margin-top: auto;
   padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.record-actions .hint {
+  margin: 0;
+}
+.name-field {
+  display: block;
 }
 .live-panel {
   padding: 14px;
@@ -749,19 +758,72 @@ kbd {
   gap: 16px;
 }
 .rec-card {
-  padding: 0;
+  position: relative;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--surface);
   overflow: hidden;
-  cursor: pointer;
-  text-align: left;
   transition: border-color 0.12s, transform 0.12s, box-shadow 0.12s;
 }
-.rec-card:hover {
+.rec-card:hover:not(.confirming) {
   border-color: var(--border-strong);
   transform: translateY(-2px);
   box-shadow: var(--shadow);
+}
+.rec-card.confirming {
+  border-color: var(--rec);
+}
+.rec-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.rec-open:disabled {
+  cursor: default;
+}
+.card-delete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 0;
+  background: rgba(10, 12, 16, 0.78);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s, background 0.12s;
+}
+.rec-card:hover .card-delete,
+.card-delete:focus-visible {
+  opacity: 1;
+}
+.card-delete:hover {
+  background: var(--rec);
+}
+.card-confirm {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(14, 16, 20, 0.92);
+  backdrop-filter: blur(2px);
+  color: var(--text);
+  font-weight: 500;
+  animation: fade 0.12s ease-out;
+}
+.card-confirm > svg {
+  color: var(--rec);
 }
 .rec-thumb {
   position: relative;
