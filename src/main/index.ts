@@ -41,7 +41,7 @@ let isQuitting = false
 
 if (!app.requestSingleInstanceLock()) app.quit()
 registerMediaScheme()
-app.setAppUserModelId('com.local.screenrecorder')
+app.setAppUserModelId('com.local.peeko')
 
 // ---------------------------------------------------------------- windows
 
@@ -68,7 +68,7 @@ function createMainWindow(): void {
     minWidth: 980,
     minHeight: 660,
     show: false,
-    title: 'Screen Recorder',
+    title: 'Peeko',
     icon: icons.app(),
     backgroundColor: '#0e1014',
     titleBarStyle: 'hidden',
@@ -167,11 +167,11 @@ function updateTray(): void {
   const active = s === 'recording' || s === 'paused'
   tray.setImage(s === 'recording' ? icons.recording() : s === 'paused' ? icons.paused() : icons.idle())
   tray.setToolTip(
-    s === 'recording' ? 'Screen Recorder: recording' : s === 'paused' ? 'Screen Recorder: paused' : 'Screen Recorder'
+    s === 'recording' ? 'Peeko: recording' : s === 'paused' ? 'Peeko: paused' : 'Peeko'
   )
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Show Screen Recorder', click: showMain },
+      { label: 'Show Peeko', click: showMain },
       { type: 'separator' },
       {
         label: active ? 'Stop recording' : 'Start recording',
@@ -248,7 +248,7 @@ async function listSources(): Promise<SourceList> {
   })
   const displays = screen.getAllDisplays()
   const primaryId = screen.getPrimaryDisplay().id
-  const ownTitles = new Set(['Screen Recorder', ''])
+  const ownTitles = new Set(['Peeko', ''])
   return {
     sources: sources
       .filter((s) => !(s.id.startsWith('window:') && ownTitles.has(s.name)))
@@ -362,7 +362,7 @@ function registerIpc(): void {
 
   ipcMain.handle('rec:begin', () => {
     const id = randomUUID()
-    const file = join(app.getPath('temp'), `screen-recorder-${id}.webm`)
+    const file = join(app.getPath('temp'), `peeko-${id}.webm`)
     const stream = fs.createWriteStream(file)
     const s: RecSession = { file, stream, error: null }
     stream.on('error', (err) => (s.error = err))

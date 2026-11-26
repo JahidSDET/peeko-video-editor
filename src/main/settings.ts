@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/types'
 
 const settingsFile = (): string => join(app.getPath('userData'), 'settings.json')
-const defaultSaveDir = (): string => join(app.getPath('videos'), 'Screen Recorder')
+const defaultSaveDir = (): string => join(app.getPath('videos'), 'Peeko')
 
 let cache: AppSettings | null = null
 

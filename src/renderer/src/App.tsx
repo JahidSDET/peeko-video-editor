@@ -9,6 +9,7 @@ import {
   type RecordingItem,
   type Resolution
 } from '../../shared/types'
+import logo from './assets/logo.svg'
 import LibraryView from './components/LibraryView'
 import PreviewModal from './components/PreviewModal'
 import RecordView, { nativeHeight } from './components/RecordView'
@@ -177,8 +178,8 @@ export default function App(): ReactNode {
     <div className="app">
       <header className="titlebar">
         <div className="brand">
-          <span className="logo" />
-          Screen Recorder
+          <img className="logo" src={logo} alt="" />
+          Peeko
         </div>
         {active && (
           <div className={`status-pill ${state.status}`}>

@@ -1,8 +1,8 @@
 {
-  "name": "screen-recorder",
-  "productName": "Screen Recorder",
+  "name": "peeko",
+  "productName": "Peeko",
   "version": "1.0.0",
-  "description": "A lightweight Windows screen recorder for tutorials, demos and educational videos.",
+  "description": "Peeko: a lightweight Windows screen recorder for tutorials, demos and educational videos.",
   "main": "./out/main/index.js",
   "private": true,
   "scripts": {
@@ -12,7 +12,8 @@
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
-    "dist": "npm run build && electron-builder --win"
+    "dist": "npm run build && electron-builder --win",
+    "icons": "electron scripts/make-icons.cjs"
   },
   "dependencies": {
     "ffmpeg-static": "^5.3.0",

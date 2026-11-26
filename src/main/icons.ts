@@ -1,7 +1,12 @@
-import { nativeImage, type NativeImage } from 'electron'
+import { app, nativeImage, type NativeImage } from 'electron'
+import { join } from 'node:path'
 import { deflateSync } from 'node:zlib'
 
-// Tiny PNG encoder so the tray icons need no image assets.
+// Peeko logo PNGs are generated from build/icon.svg by `npm run icons`.
+const resourcesDir = (): string =>
+  app.isPackaged ? join(process.resourcesPath, 'icons') : join(app.getAppPath(), 'resources')
+
+// Tiny PNG encoder for the recording/paused tray dots.
 
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256)
@@ -78,8 +83,9 @@ function image(dot: RGB, ring: RGB | null): NativeImage {
 }
 
 export const icons = {
-  idle: (): NativeImage => image([255, 77, 94], [230, 232, 238]),
+  // tray.png is picked with tray@2x.png automatically on high-DPI screens.
+  idle: (): NativeImage => nativeImage.createFromPath(join(resourcesDir(), 'tray.png')),
   recording: (): NativeImage => image([255, 77, 94], null),
   paused: (): NativeImage => image([255, 184, 77], null),
-  app: (): NativeImage => nativeImage.createFromBuffer(drawIcon(256, [255, 77, 94], [230, 232, 238]))
+  app: (): NativeImage => nativeImage.createFromPath(join(resourcesDir(), 'icon.png'))
 }

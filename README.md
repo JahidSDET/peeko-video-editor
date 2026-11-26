@@ -1,6 +1,6 @@
-# Screen Recorder
+# Peeko
 
-A lightweight Windows screen recorder for YouTube tutorials, software demos and educational videos.
+Peeko is a cute little screen recorder for Windows, built for YouTube tutorials, software demos and educational videos.
 Built with Electron, React, TypeScript, Vite and FFmpeg.
 
 ## Features
@@ -38,7 +38,11 @@ npm run typecheck
 npm run build      # production bundle in out/
 npm run start      # run the production bundle
 npm run dist       # Windows installer in release/
+npm run icons      # regenerate app/tray/installer icons from build/icon.svg
 ```
+
+The Peeko logo's source is [`build/icon.svg`](build/icon.svg). After editing it, run `npm run icons` to regenerate
+`build/icon.ico`, `build/icon.png`, `resources/*.png` and the in-app logo.
 
 Requirements: Windows 10 (version 2004) or later, and Node.js 20+. FFmpeg is bundled through `ffmpeg-static`.
 
@@ -51,4 +55,4 @@ src/shared/     Types and defaults shared by every process
 src/renderer/   React UI: Record, Recordings and Settings views, plus the mini bar (#bar)
 ```
 
-Settings live in `%APPDATA%/screen-recorder/settings.json`. Recordings save to `Videos\Screen Recorder` by default.
+Settings live in `%APPDATA%/Peeko/settings.json`. Recordings save to `Videos\Peeko` by default.
