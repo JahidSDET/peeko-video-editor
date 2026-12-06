@@ -1,10 +1,15 @@
 // Peeko website behaviour: theme, mobile menu, and the Buy button.
 //
-// ▶ When Paddle approves your account, paste your Paddle checkout link below.
-//   Until then, every Buy button sends visitors to the contact page to be
-//   notified at launch.
+// ▶ When Paddle approves your account, fill in paddleToken and paddlePriceId
+//   below (Paddle > Developer tools > Authentication > Client-side tokens, and
+//   Catalog > Products > Peeko > the price's id). Both are public values, safe
+//   to put here. Never put an API key or webhook secret in this file.
+//   Until they are set, every Buy button sends visitors to the contact page to
+//   be notified at launch.
 const CONFIG = {
-  checkoutUrl: '', // e.g. 'https://buy.paddle.com/product/...' or your Paddle hosted-checkout link
+  paddleToken: '', // e.g. 'live_xxxxxxxx' (or 'test_xxxxxxxx' while testing in the sandbox)
+  paddlePriceId: '', // e.g. 'pri_xxxxxxxx'
+  checkoutUrl: '', // optional fallback: any other checkout link
   launchPrice: '$19',
   regularPrice: '$24'
 }
@@ -48,8 +53,29 @@ const CONFIG = {
   })
 
   // Buy buttons
+  const paddleReady = Boolean(CONFIG.paddleToken && CONFIG.paddlePriceId)
+  if (paddleReady) {
+    const s = document.createElement('script')
+    s.src = 'https://cdn.paddle.com/paddle/v2/paddle.js'
+    s.onload = () => {
+      if (CONFIG.paddleToken.startsWith('test_')) window.Paddle.Environment.set('sandbox')
+      window.Paddle.Initialize({ token: CONFIG.paddleToken })
+    }
+    document.head.appendChild(s)
+    document.addEventListener('click', (e) => {
+      const buy = e.target.closest('[data-buy]')
+      if (!buy || !window.Paddle) return
+      e.preventDefault()
+      window.Paddle.Checkout.open({
+        items: [{ priceId: CONFIG.paddlePriceId, quantity: 1 }],
+        settings: { successUrl: new URL('thanks.html', location.href).href }
+      })
+    })
+  }
   document.querySelectorAll('[data-buy]').forEach((a) => {
-    if (CONFIG.checkoutUrl) {
+    if (paddleReady) {
+      a.href = 'index.html#pricing' // the click opens Paddle's checkout; this is only a fallback
+    } else if (CONFIG.checkoutUrl) {
       a.href = CONFIG.checkoutUrl
     } else {
       a.href = 'contact.html?notify=1'
