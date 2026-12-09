@@ -74,6 +74,9 @@ const FOOTER = `<footer class="site-footer">
           <a href="contact.html">Contact</a>
         </nav>
       </div>
+      <div class="wrap footer-badge">
+        <a href="https://programmerneeds.com/tools/peeko-free-screen-recorder-for-windows?utm_source=maker-site&amp;utm_medium=badge&amp;utm_campaign=peeko-free-screen-recorder-for-windows" target="_blank" rel="nofollow noopener"><img src="https://programmerneeds.com/api/badge/peeko-free-screen-recorder-for-windows?v=10" alt="Find Peeko – Free Screen Recorder for Windows on ProgrammerNeeds" width="220" height="54" loading="lazy" /></a>
+      </div>
     </footer>`
 
 function render(html) {

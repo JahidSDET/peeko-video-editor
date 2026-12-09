@@ -621,6 +621,18 @@ tr:last-child th {
 .footer-links a {
   color: var(--text-2);
 }
+.footer-badge {
+  margin-top: 24px;
+}
+.footer-badge a {
+  display: inline-block;
+  line-height: 0;
+}
+.footer-badge img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
 
 /* ---------- document pages (legal, contact) */
 .doc {
