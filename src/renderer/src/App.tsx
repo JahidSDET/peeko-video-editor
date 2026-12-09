@@ -2,12 +2,10 @@ import { BookOpen, CircleDot, FolderOpen, Library, Settings } from 'lucide-react
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ALL_DISPLAYS_ID,
-  RESOLUTION_HEIGHT,
   type AppSettings,
   type CaptureSource,
   type DisplayInfo,
-  type RecordingItem,
-  type Resolution
+  type RecordingItem
 } from '../../shared/types'
 import logo from './assets/logo.svg'
 import ApplicationVersion from './components/ApplicationVersion'
@@ -15,7 +13,7 @@ import HowToUsePage from './components/howto/HowToUsePage'
 import ThemeToggle from './components/ThemeToggle'
 import LibraryView from './components/LibraryView'
 import PreviewModal from './components/PreviewModal'
-import RecordView, { nativeHeight } from './components/RecordView'
+import RecordView from './components/RecordView'
 import SettingsView from './components/SettingsView'
 import { formatDuration, isUsableName } from './lib/format'
 import { useRecState } from './lib/hooks'
@@ -106,16 +104,6 @@ export default function App(): ReactNode {
     if (sources.some((s) => s.id === id)) return id
     return sources.find((s) => s.kind === 'screen')?.id ?? ''
   })()
-
-  // Never ask for more pixels than the selected screen has.
-  useEffect(() => {
-    if (!settings || !selectedId) return
-    const native = nativeHeight(selectedId, sources, displays)
-    if (native && RESOLUTION_HEIGHT[settings.resolution] > native) {
-      const fit = (['1440', '1080', '720'] as Resolution[]).find((r) => RESOLUTION_HEIGHT[r] <= native) ?? '720'
-      if (fit !== settings.resolution) patch({ resolution: fit })
-    }
-  }, [selectedId, sources, displays, settings, patch])
 
   // Live microphone volume changes during a recording.
   useEffect(() => {

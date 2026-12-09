@@ -70,9 +70,9 @@ export async function transcodeToMp4(
   const h = RESOLUTION_HEIGHT[opts.resolution]
   const w = Math.round((h * 16) / 9)
   const bitrate = Math.round(Math.max(1.5e6, Math.min(40e6, w * h * opts.fps * QUALITY_BPP[opts.quality])))
-  // Fit inside the target box, never upscale, and keep even dimensions for H.264.
+  // Fit inside the target box (upscaling when the screen is smaller), and keep even dimensions for H.264.
   const vf = [
-    `scale=w='min(${w},iw)':h='min(${h},ih)':force_original_aspect_ratio=decrease:flags=lanczos`,
+    `scale=w=${w}:h=${h}:force_original_aspect_ratio=decrease:flags=lanczos`,
     'scale=trunc(iw/2)*2:trunc(ih/2)*2',
     `fps=${opts.fps}`
   ].join(',')

@@ -2,7 +2,6 @@ import { Check, Circle, Clapperboard, Film, Mic, MicOff, Pause, Play, Square, Vo
 import type { ReactNode } from 'react'
 import {
   ALL_DISPLAYS_ID,
-  RESOLUTION_HEIGHT,
   type AppSettings,
   type CaptureSource,
   type Countdown,
@@ -59,13 +58,7 @@ export default function RecordView(p: Props): ReactNode {
 
   const native = nativeHeight(p.selectedId, p.sources, p.displays)
   const resOptions = (['720', '1080', '1440'] as Resolution[]).map((r) => {
-    const unsupported = native !== null && RESOLUTION_HEIGHT[r] > native
-    return {
-      value: r,
-      label: `${r}p`,
-      disabled: unsupported,
-      title: unsupported ? `This source is only ${native}px tall` : undefined
-    }
+    return { value: r, label: `${r}p`, disabled: false, title: undefined as string | undefined }
   })
   const nothingSelected = !p.sources.some((s) => s.id === p.selectedId) && p.selectedId !== ALL_DISPLAYS_ID
   const nameMissing = !isUsableName(p.recordingName)
