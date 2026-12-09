@@ -2,12 +2,11 @@
 
 ## Install
 
-1. Download **Peeko-Setup-1.0.0.exe** from the link in your purchase email.
+1. Download **Peeko-Setup-1.0.0.exe** from the [Releases page](https://github.com/JahidSDET/peeko-video-editor/releases).
 2. Double-click the file.
    - If Windows shows **"Windows protected your PC"**, click **More info → Run anyway**. This appears for new apps until Windows has seen enough installs of a signed app. [Remove this note once the installer is code-signed and has built SmartScreen reputation.]
-3. Read and accept the **licence agreement**.
-4. Choose an install folder (the default is fine) and click **Install**.
-5. Peeko opens when installation finishes. A shortcut is added to the Start menu and the desktop.
+3. Choose an install folder (the default is fine) and click **Install**.
+4. Peeko opens when installation finishes. A shortcut is added to the Start menu and the desktop.
 
 ### First run
 
@@ -36,4 +35,4 @@ Uninstalling does **not** delete your recordings. To remove everything:
 | The app | `C:\Users\<you>\AppData\Local\Programs\Peeko` (default) |
 | Your recordings | `Videos\Peeko` (changeable in Settings) |
 | Settings and thumbnails | `%APPDATA%\Peeko` |
-| Licence agreement, privacy policy, open-source licences | `resources\legal` inside the app folder, or **Settings → About** |
+| Privacy policy, open-source licences | `resources\legal` inside the app folder, or **Settings → About** |

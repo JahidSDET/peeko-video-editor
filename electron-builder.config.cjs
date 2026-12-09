@@ -36,7 +36,7 @@ module.exports = {
     { from: 'resources', to: 'icons', filter: ['*.png'] },
     // LGPL FFmpeg (fetched by `npm run fetch-ffmpeg`, never committed)
     { from: 'resources/ffmpeg', to: 'ffmpeg' },
-    // EULA, privacy policy and third-party notices, readable offline from Settings → About
+    // Privacy policy and third-party notices, readable offline from Settings → About
     { from: 'resources/legal', to: 'legal' }
   ],
   win: {
@@ -48,8 +48,6 @@ module.exports = {
   nsis: {
     oneClick: false,
     allowToChangeInstallationDirectory: true,
-    createDesktopShortcut: true,
-    // Buyers must accept the EULA before installing.
-    license: 'build/license.txt'
+    createDesktopShortcut: true
   }
 }

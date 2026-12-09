@@ -1,7 +1,6 @@
 // Builds the legal files Peeko ships:
-//   resources/legal/EULA.txt, PRIVACY_POLICY.txt   (from docs/legal/*.md)
+//   resources/legal/PRIVACY_POLICY.txt   (from docs/legal/*.md)
 //   resources/legal/THIRD_PARTY_NOTICES.txt        (every shipped package + FFmpeg + Electron)
-//   build/license.txt                              (EULA page in the installer)
 //   docs/legal/THIRD_PARTY_LICENSES.md             (readable summary table)
 // Run with: npm run legal   (also part of npm run dist)
 import { execSync } from 'node:child_process'
@@ -27,13 +26,10 @@ function mdToText(md) {
 
 const BOM = '﻿' // NSIS reads UTF-8 text files reliably with a BOM
 for (const [src, dest] of [
-  ['EULA.md', 'EULA.txt'],
-  ['PRIVACY_POLICY.md', 'PRIVACY_POLICY.txt'],
-  ['TERMS_OF_SALE_AND_REFUNDS.md', 'TERMS_OF_SALE_AND_REFUNDS.txt']
+  ['PRIVACY_POLICY.md', 'PRIVACY_POLICY.txt']
 ]) {
   const text = mdToText(fs.readFileSync(path.join(root, 'docs', 'legal', src), 'utf8'))
   fs.writeFileSync(path.join(out, dest), BOM + text.replace(/\n/g, '\r\n'))
-  if (dest === 'EULA.txt') fs.writeFileSync(path.join(root, 'build', 'license.txt'), BOM + text.replace(/\n/g, '\r\n'))
 }
 
 // ---------------------------------------------------------------- third-party notices
@@ -124,7 +120,7 @@ const table = [
 fs.writeFileSync(path.join(root, 'docs', 'legal', 'THIRD_PARTY_LICENSES.md'), table)
 
 const licences = [...new Set(packages.map((p) => p.licence))].sort()
-console.log(`Legal files written to resources/legal and build/license.txt`)
+console.log(`Legal files written to resources/legal`)
 console.log(`${packages.length} packages + FFmpeg. Licences: ${licences.join(', ')}`)
 if (missingText.length) console.log(`No licence file shipped in: ${missingText.map((p) => p.name).join(', ')}`)
 const risky = packages.filter((p) => /GPL|AGPL|SSPL|UNKNOWN/i.test(p.licence) && !/LGPL/i.test(p.licence))

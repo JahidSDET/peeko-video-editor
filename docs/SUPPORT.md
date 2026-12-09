@@ -3,7 +3,7 @@
 - **Email:** jahidul.islam.macomb@gmail.com
 - **Help centre / FAQ:** https://peeko.flowgenius.tech/#faq
 - **Response time:** within 2 business days
-- **Orders, receipts and refunds:** reply to your receipt email, or use https://paddle.net
+- **Bugs and feature requests:** open an issue at https://github.com/JahidSDET/peeko-video-editor/issues
 
 ## What to include in a support request
 

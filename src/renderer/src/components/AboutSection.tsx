@@ -1,4 +1,4 @@
-import { FileText, Info, Scale, ShieldCheck, Receipt } from 'lucide-react'
+import { FileText, Info, ShieldCheck } from 'lucide-react'
 import { version as reactVersion } from 'react'
 import type { ReactNode } from 'react'
 import type { LegalDoc } from '../../../shared/types'
@@ -42,9 +42,7 @@ export default function AboutSection(): ReactNode {
           <div className="legal-links" aria-label="Legal">
             {(
               [
-                { doc: 'EULA', label: 'Licence agreement', icon: <Scale size={14} /> },
                 { doc: 'PRIVACY_POLICY', label: 'Privacy policy', icon: <ShieldCheck size={14} /> },
-                { doc: 'TERMS_OF_SALE_AND_REFUNDS', label: 'Terms & refunds', icon: <Receipt size={14} /> },
                 { doc: 'THIRD_PARTY_NOTICES', label: 'Open-source licences', icon: <FileText size={14} /> }
               ] as { doc: LegalDoc; label: string; icon: ReactNode }[]
             ).map((l) => (

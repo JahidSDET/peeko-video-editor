@@ -27,10 +27,9 @@ Recording only starts when you start it, and Peeko shows a timer and a recording
 
 ## 3. Information we do receive
 
-- **When you buy Peeko:** your purchase is processed by our merchant of record, Paddle. They collect your name, email address, billing country and payment details to process the order, prevent fraud, handle tax and send your receipt. Their privacy policy applies: https://www.paddle.com/legal/privacy. We receive order details (name, email, country, product, price) to provide your licence and support.
 - **When you contact support:** we receive what you send us (for example your email address, message and any screenshots or files you choose to attach) and use it only to help you.
 
-We keep purchase records for as long as tax and accounting law requires (7 years), and support emails for up to 24 months after your issue is resolved.
+We keep support emails for up to 24 months after your issue is resolved.
 
 ## 4. Your rights
 

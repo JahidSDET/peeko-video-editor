@@ -43,6 +43,10 @@ Built with Electron, React, TypeScript, Vite and FFmpeg.
    Quality presets map to bitrates scaled by resolution and fps. Audio is resampled against its
    timestamps to prevent drift, and `+faststart` is added. If conversion fails, the raw WebM is kept.
 
+## Licence
+
+Peeko is free and open source under the [MIT License](LICENSE). Use it, change it and share it, including for commercial videos. FFmpeg is bundled under the LGPL and keeps its own licence (see [THIRD_PARTY_LICENSES](docs/legal/THIRD_PARTY_LICENSES.md)).
+
 ## Development
 
 Full setup, testing and packaging steps: **[HowToSetup.md](HowToSetup.md)**.
@@ -54,7 +58,7 @@ npm run typecheck
 npm run build      # production bundle in out/
 npm run start      # run the production bundle
 npm run dist       # Windows installer in release/ (fetches FFmpeg, rebuilds legal files)
-npm run legal      # regenerate EULA/privacy txt, installer licence page, third-party notices
+npm run legal      # regenerate the privacy policy text and third-party notices
 npm run fetch-ffmpeg  # re-download the LGPL FFmpeg build
 npm run icons      # regenerate app/tray/installer icons from build/icon.svg
 ```
@@ -64,22 +68,17 @@ The Peeko logo's source is [`build/icon.svg`](build/icon.svg). After editing it,
 
 Requirements: Windows 10 (version 2004) or later, and Node.js 20+.
 
-## Selling Peeko: documents
+## Documents
 
 | Document | File |
 | --- | --- |
-| End user licence agreement (shown in the installer) | [docs/legal/EULA.md](docs/legal/EULA.md) |
 | Privacy policy | [docs/legal/PRIVACY_POLICY.md](docs/legal/PRIVACY_POLICY.md) |
-| Terms of sale and refunds | [docs/legal/TERMS_OF_SALE_AND_REFUNDS.md](docs/legal/TERMS_OF_SALE_AND_REFUNDS.md) |
 | Third-party licences (generated) | [docs/legal/THIRD_PARTY_LICENSES.md](docs/legal/THIRD_PARTY_LICENSES.md) |
 | System requirements | [docs/SYSTEM_REQUIREMENTS.md](docs/SYSTEM_REQUIREMENTS.md) |
 | Install / uninstall guide | [docs/INSTALL.md](docs/INSTALL.md) |
 | FAQ and troubleshooting | [docs/FAQ.md](docs/FAQ.md) |
 | Support | [docs/SUPPORT.md](docs/SUPPORT.md) |
 | Changelog | [CHANGELOG.md](CHANGELOG.md) |
-| Release checklist: signing, trademark, Paddle/Lemon Squeezy, legal review | [docs/RELEASING.md](docs/RELEASING.md) |
-
-The legal documents are **drafts with `[PLACEHOLDERS]`**. Have a lawyer review them before you sell.
 
 ## Project layout
 

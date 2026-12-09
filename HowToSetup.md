@@ -107,9 +107,7 @@ npm run site           # build into website/dist (legal pages come from docs/leg
 npm run publish-site   # build and push to GitHub Pages
 ```
 
-Paste your Paddle checkout link into `CONFIG.checkoutUrl` in `website/src/assets/site.js` once Paddle
-approves you; until then the Buy buttons lead to a "get notified" contact page. See [docs/RELEASING.md](docs/RELEASING.md) for the full release
-checklist (signing, versioning, legal review, payment provider).
+The website still has paid-product sections; see the note in the README.
 
 ## 7. All scripts
 
@@ -121,7 +119,7 @@ checklist (signing, versioning, legal review, payment provider).
 | `npm run build` | Production build into `out/` |
 | `npm run start` | Run the production build |
 | `npm run dist` | Build the Windows installer into `release/` |
-| `npm run legal` | Regenerate EULA/privacy text files, installer licence page and third-party notices from `docs/legal/` |
+| `npm run legal` | Regenerate the privacy policy text and third-party notices from `docs/legal/` |
 | `npm run fetch-ffmpeg` | Re-download the LGPL FFmpeg build |
 | `npm run icons` | Regenerate app, tray and installer icons from `build/icon.svg` |
 | `npm run site` | Build the website into `website/dist` |

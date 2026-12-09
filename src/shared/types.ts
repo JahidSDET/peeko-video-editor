@@ -168,7 +168,7 @@ export interface FinishResult {
   fallbackPath?: string
 }
 
-export type LegalDoc = 'EULA' | 'PRIVACY_POLICY' | 'TERMS_OF_SALE_AND_REFUNDS' | 'THIRD_PARTY_NOTICES'
+export type LegalDoc = 'PRIVACY_POLICY' | 'THIRD_PARTY_NOTICES'
 
 /** Application identity, read from package.json by the main process. */
 export interface AppInfo {

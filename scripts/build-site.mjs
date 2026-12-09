@@ -104,8 +104,6 @@ for (const f of fs.readdirSync(src).filter((f) => f.endsWith('.html'))) {
 // Legal pages from the same Markdown the app ships
 const LEGAL = [
   ['PRIVACY_POLICY.md', 'privacy.html', 'Privacy Policy', 'How Peeko handles your information: everything stays on your computer.'],
-  ['TERMS_OF_SALE_AND_REFUNDS.md', 'terms.html', 'Terms of Sale & Refund Policy', 'Pricing, delivery and our 30-day money-back guarantee.'],
-  ['EULA.md', 'eula.html', 'End User Licence Agreement', 'The licence agreement for Peeko.'],
   ['THIRD_PARTY_LICENSES.md', 'licenses.html', 'Open-source licences', 'Open-source software included in Peeko, including FFmpeg (LGPL).']
 ]
 marked.setOptions({ gfm: true })
@@ -160,7 +158,7 @@ fs.writeFileSync(
 )
 fs.writeFileSync(path.join(dist, '.nojekyll'), '')
 fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`)
-const pages = ['', 'contact.html', 'privacy.html', 'terms.html', 'eula.html', 'licenses.html']
+const pages = ['', 'contact.html', 'privacy.html', 'licenses.html']
 fs.writeFileSync(
   path.join(dist, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${SITE}/${p}</loc></url>`).join('\n')}\n</urlset>\n`

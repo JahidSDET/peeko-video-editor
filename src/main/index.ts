@@ -395,7 +395,7 @@ function registerIpc(): void {
   ipcMain.handle('app:info', () => appInfo())
   ipcMain.handle('theme:get', () => resolvedTheme())
   ipcMain.handle('app:open-legal', async (_e, doc: LegalDoc) => {
-    const allowed: LegalDoc[] = ['EULA', 'PRIVACY_POLICY', 'TERMS_OF_SALE_AND_REFUNDS', 'THIRD_PARTY_NOTICES']
+    const allowed: LegalDoc[] = ['PRIVACY_POLICY', 'THIRD_PARTY_NOTICES']
     if (!allowed.includes(doc)) return false
     const dir = app.isPackaged ? join(process.resourcesPath, 'legal') : join(app.getAppPath(), 'resources', 'legal')
     const file = join(dir, `${doc}.txt`)

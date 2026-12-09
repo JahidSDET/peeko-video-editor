@@ -3,6 +3,7 @@
   "productName": "Peeko",
   "version": "1.0.0",
   "author": "Jahidul Islam",
+  "license": "MIT",
   "homepage": "https://peeko.flowgenius.tech",
   "description": "Peeko: a lightweight Windows screen recorder for tutorials, demos and educational videos.",
   "main": "./out/main/index.js",
