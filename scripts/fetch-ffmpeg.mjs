@@ -13,7 +13,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 const RELEASE = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest'
-const ASSET = 'ffmpeg-n9.0-latest-win64-lgpl-shared-9.0.zip'
+const ASSET = 'ffmpeg-n9.1-latest-win64-lgpl-shared-9.1.zip'
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..')
 const outDir = path.join(root, 'resources', 'ffmpeg')
 
@@ -82,4 +82,5 @@ try {
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true })
 }
-console.log(`FFmpeg ready in ${path.relative(root, outDir)} (${version.split(/\r?\n/)[0]})`)
+const v = execFileSync(path.join(outDir, 'ffmpeg.exe'), ['-hide_banner', '-version']).toString()
+console.log(`FFmpeg ready in ${path.relative(root, outDir)} (${v.split(/\r?\n/)[0]})`)
