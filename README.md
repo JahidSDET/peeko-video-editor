@@ -14,6 +14,17 @@ Built with Electron, React, TypeScript, Vite and FFmpeg.
 
 Requires Windows 10 (version 2004) or later.
 
+### Install with a package manager
+
+With [Scoop](https://scoop.sh), paste these into PowerShell:
+
+```powershell
+scoop bucket add peeko https://github.com/JahidSDET/scoop-peeko
+scoop install peeko
+```
+
+Update later with `scoop update peeko`. A winget package is planned; the manifest is in [packaging/winget](packaging/winget).
+
 ## Features
 
 - **Capture**: the entire screen, a single monitor, all monitors combined, or one application window.

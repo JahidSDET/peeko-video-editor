@@ -806,3 +806,22 @@ tr:last-child th {
     font-size: 52px;
   }
 }
+
+/* Copy-paste command blocks */
+pre.cmd {
+  margin: 0 0 1rem;
+  padding: 0.9rem 1.1rem;
+  overflow-x: auto;
+  text-align: left;
+  border-radius: 12px;
+  background: rgba(20, 16, 40, 0.92);
+  color: #f4f1ff;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+pre.cmd code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  background: none;
+  color: inherit;
+  padding: 0;
+}

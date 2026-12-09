@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: JahidSDET.Peeko
+PackageVersion: 1.0.1
+PackageLocale: en-US
+Publisher: Jahidul Islam
+PublisherUrl: https://github.com/JahidSDET
+PackageName: Peeko
+PackageUrl: https://peeko.flowgenius.tech
+License: MIT
+LicenseUrl: https://github.com/JahidSDET/peeko-video-editor/blob/main/LICENSE
+ShortDescription: A free, lightweight screen recorder for tutorials and demos.
+Description: Peeko records your screen, microphone and system audio in sync, with an optional webcam overlay and click highlights, and saves clean MP4 files.
+Moniker: peeko
+Tags:
+- screen-recorder
+- video-recording
+- tutorial
+- open-source
+ReleaseNotesUrl: https://github.com/JahidSDET/peeko-video-editor/releases/tag/v1.0.1
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
