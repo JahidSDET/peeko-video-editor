@@ -1,7 +1,7 @@
 // Builds the Peeko website (static, for GitHub Pages) into website/dist.
 //   - website/src/*.html: pages with <!--HEAD-->, <!--HEADER-->, <!--FOOTER-->,
 //     <!--ILL:name--> (inline SVG illustration) and <!--ICON:check--> markers
-//   - docs/legal/*.md: rendered to privacy.html, terms.html, eula.html, licenses.html,
+//   - docs/legal/*.md: rendered to privacy.html and licenses.html,
 //     so the website always matches the documents shipped in the app.
 // Run with: npm run site        (writes CNAME for the custom domain; add --no-cname to skip)
 import fs from 'node:fs'
@@ -53,12 +53,12 @@ const HEADER = `<a class="skip" href="#main">Skip to content</a>
         <div class="nav-links">
           <a href="index.html#features">Features</a>
           <a href="index.html#tour">Tour</a>
-          <a href="index.html#pricing">Pricing</a>
+          <a href="index.html#free">Free</a>
           <a href="index.html#faq">FAQ</a>
           <a href="contact.html">Contact</a>
         </div>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme"></button>
-        <a class="btn btn-primary btn-sm" href="index.html#pricing" data-buy data-soon-label="Notify me"><span data-buy-label>Buy Peeko</span></a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/JahidSDET/peeko-video-editor/releases/latest" rel="noopener">Download</a>
         <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu" aria-expanded="false">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
@@ -70,8 +70,6 @@ const FOOTER = `<footer class="site-footer">
         <div>© <span data-year>2026</span> Jahidul Islam · Peeko v${pkg.version}</div>
         <nav class="footer-links" aria-label="Legal">
           <a href="privacy.html">Privacy Policy</a>
-          <a href="terms.html">Terms of Sale &amp; Refunds</a>
-          <a href="eula.html">Licence Agreement</a>
           <a href="licenses.html">Open-source licences</a>
           <a href="contact.html">Contact</a>
         </nav>

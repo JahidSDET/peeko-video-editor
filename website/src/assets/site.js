@@ -1,14 +1,4 @@
-// Peeko website behaviour: theme, mobile menu, and the Buy button.
-//
-// ▶ When Paddle approves your account, paste your Paddle checkout link below.
-//   Until then, every Buy button sends visitors to the contact page to be
-//   notified at launch.
-const CONFIG = {
-  checkoutUrl: '', // e.g. 'https://buy.paddle.com/product/...' or your Paddle hosted-checkout link
-  launchPrice: '$19',
-  regularPrice: '$24'
-}
-
+// Peeko website behaviour: theme, mobile menu and the year in the footer.
 ;(function () {
   const root = document.documentElement
 
@@ -46,24 +36,6 @@ const CONFIG = {
       document.querySelector('.nav-links')?.classList.remove('open')
     }
   })
-
-  // Buy buttons
-  document.querySelectorAll('[data-buy]').forEach((a) => {
-    if (CONFIG.checkoutUrl) {
-      a.href = CONFIG.checkoutUrl
-    } else {
-      a.href = 'contact.html?notify=1'
-      const label = a.querySelector('[data-buy-label]')
-      if (label) label.textContent = a.dataset.soonLabel || 'Get notified at launch'
-    }
-  })
-  document.querySelectorAll('[data-launch-price]').forEach((el) => (el.textContent = CONFIG.launchPrice))
-  document.querySelectorAll('[data-regular-price]').forEach((el) => (el.textContent = CONFIG.regularPrice))
-
-  // Contact page: launch-notification message
-  if (new URLSearchParams(location.search).has('notify')) {
-    document.querySelector('[data-notify]')?.removeAttribute('hidden')
-  }
 
   document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = String(new Date().getFullYear())))
 })()
