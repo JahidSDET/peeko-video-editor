@@ -3,6 +3,17 @@
 Peeko is a cute little screen recorder for Windows, built for YouTube tutorials, software demos and educational videos.
 Built with Electron, React, TypeScript, Vite and FFmpeg.
 
+**Free and open source (MIT).** Download the Windows installer from the [latest release](https://github.com/JahidSDET/peeko-video-editor/releases/latest), or visit the [website](https://peeko.flowgenius.tech).
+
+![Peeko's Record screen](website/src/assets/screens/record-dark.webp)
+
+## Download
+
+1. Go to the [latest release](https://github.com/JahidSDET/peeko-video-editor/releases/latest) and download `Peeko-Setup-<version>.exe`.
+2. Run it. Windows may show "Windows protected your PC" because the installer isn't code-signed yet. Click **More info → Run anyway**.
+
+Requires Windows 10 (version 2004) or later.
+
 ## Features
 
 - **Capture**: the entire screen, a single monitor, all monitors combined, or one application window.
